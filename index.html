@@ -7,7 +7,7 @@
 <meta property="og:title" content="Pull 'Em Up"><meta property="og:description" content="Start with one carrot per pull and end with an army of robots on the moon."><meta property="og:type" content="website"><meta property="og:url" content="https://gijsvandengoor.github.io/"><meta property="og:image" content="https://gijsvandengoor.github.io/icon-512.png">
 <script>
 /* App-laag: installeren, opslag vasthouden en automatische updates. Bonus: startmunten voor testers, op 0 zetten als de test klaar is. */
-window.APP={v:'2.1.1',bonus:1000,prompt:null,
+window.APP={v:'2.1.2',bonus:1000,prompt:null,
  apk:/TrekApp/.test(navigator.userAgent),
  get app(){return this.apk||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true},
  row(row){return this.app?row('Version '+this.v,'Updates itself',window.TrekNative?'<button class="btn" data-a="i:0">Check</button>':''):row('Install as an app','Its own icon, full screen, and your progress stays saved','<button class="btn" data-a="i:0">Install</button>')},
@@ -388,8 +388,12 @@ const hgt=(x,z)=>{const u=clamp((x-GX)/GS,0,GN-1.001),v=clamp((z-GZ)/GS,0,GN-1.0
 const NV=new T.Vector3(),UP=new T.Vector3(0,1,0),slope=(x,z)=>NV.set(hgt(x-.5,z)-hgt(x+.5,z),1,hgt(x,z-.5)-hgt(x,z+.5)).normalize();
 const near0=(x,z)=>RG[clamp(Math.round((z-GZ)/GS),0,GN-1)*GN+clamp(Math.round((x-GX)/GS),0,GN-1)];
 /* willekeurig verspreid, maar per wereld altijd hetzelfde zodat je voortgang klopt */
+/* nooit een gewas tegen de achterkant van een muurtje, of achter schuur, bord of reus: vanuit de camera moet alles te zien zijn */
+let SIGNS=[];const clear=(w,a,x,z)=>{if(field(w,x,z)!=a||RD<.68||Math.abs(hgt(x,z)-LV[a])>.03)return false;for(const [sx,sz] of SIGNS)if(Math.abs(x-sx)<1.1&&z<sz+.1&&z>sz-3)return false;if(z<MID.z&&Math.hypot(x-MID.x,z-MID.z)>24.6)return false;for(const [e,d] of [[0,.5],[0,1.05],[-.35,.75],[.35,.75]]){field(w,x+e,z+d);if(RAW!=a)return false}
+ if(x>-3.9&&x<2&&z>-13.4&&z<-8.5)return false;if(x>5.6&&x<8.2&&z>-10.4&&z<-6.5)return false;
+ const X=LX(w,8),Z=LZ(w,8);return!(Math.abs(x-X)<1.5&&z<Z&&z>Z-4)};
 const scatter=w=>{let q=w*7919+101;const r=()=>(q=(q*16807+11)%2147483647)/2147483647,o=[],cells=RAD.map(()=>[]);RG.forEach((a,k)=>{if(a>=0)cells[a].push(k)});
- for(let a=0;a<AREAS;a++){const H=new Map(),C=cells[a],X=LX(w,a),Z=LZ(w,a);let n=0,tries=0;while(n<CNT[a]){const k=C[r()*C.length|0],x=GX+(k%GN+r()-.5)*GS,z=GZ+((k/GN|0)+r()-.5)*GS,free=tries++>CNT[a]*16;if(a==8&&Math.hypot(x-X,z-Z)<1.95)continue;if(!free){if(field(w,x,z)!=a||RD<.5)continue;const cx=Math.floor(x/.3),cz=Math.floor(z/.3);let ok=1;for(let i=-1;i<2&&ok;i++)for(let j=-1;j<2;j++){const p=H.get((cx+i)*1e4+cz+j);if(p&&(p[0]-x)**2+(p[1]-z)**2<.044){ok=0;break}}if(!ok)continue;H.set(cx*1e4+cz,[x,z])}n++;o.push([x,z,a,r()*6.28,.42+r()*r()*.42,(r()-.5)*.7])}}o.push([LX(w,8),LZ(w,8),-1,0,3,0]);return o};
+ for(let a=0;a<AREAS;a++){const H=new Map(),C=cells[a],X=LX(w,a),Z=LZ(w,a);let n=0,tries=0;while(n<CNT[a]){const k=C[r()*C.length|0],x=GX+(k%GN+r()-.5)*GS,z=GZ+((k/GN|0)+r()-.5)*GS,free=tries++>CNT[a]*60;if(a==8&&Math.hypot(x-X,z-Z)<1.95)continue;if(!free){if(!clear(w,a,x,z))continue;const cx=Math.floor(x/.3),cz=Math.floor(z/.3);let ok=1;for(let i=-1;i<2&&ok;i++)for(let j=-1;j<2;j++){const p=H.get((cx+i)*1e4+cz+j);if(p&&(p[0]-x)**2+(p[1]-z)**2<.044){ok=0;break}}if(!ok)continue;H.set(cx*1e4+cz,[x,z])}n++;o.push([x,z,a,r()*6.28,.42+r()*r()*.42,(r()-.5)*.7])}}o.push([LX(w,8),LZ(w,8),-1,0,3,0]);return o};
 /* in welk veld sta je? */
 const inC=(x,z)=>near0(x,z),ring0=(o,R)=>{const x=o.x-MID.x,z=o.z-MID.z,d=Math.hypot(x,z);if(d>R){o.x=MID.x+x*R/d;o.z=MID.z+z*R/d}};
 const flags=GEN.map(g=>{const m=sign('+'+g+'%','#2b1a3d');m.scale.setScalar(.8);return m});
@@ -405,11 +409,11 @@ function build(w){
  const add=(ps,sh)=>{const o=mesh(ps,sh);o.own=1;world.add(o);return o};
  land(w);const g=[P(cyl(MID.R-.05,MID.R-.05,.5,64),W.ground,MID.x,-.32,MID.z),P(cyl(MID.R-.2,MID.R-5,3.6,40),W.side,MID.x,-2.3,MID.z)];
  const gates=[];for(let a=0;a<AREAS;a++){/* trapje en bordje waar je vanaf de kraam het veld inloopt */const X=LX(w,a),Z=LZ(w,a);let x=X,z=Z,t=0;for(;t<1;t+=.01){x=MID.x+(X-MID.x)*t;z=MID.z+(Z-MID.z)*t;field(w,x,z);if(RAW==a)break}const d=Math.hypot(X-MID.x,Z-MID.z)||1,ux=(X-MID.x)/d,uz=(Z-MID.z)/d,ry=Math.atan2(ux,uz),lo=LV[field(w,x-ux*.5,z-uz*.5)>=0?RAW:9],hi=LV[a],n=Math.max(2,Math.ceil(Math.abs(hi-lo)/.28));gates.push([x,z]);for(let k=0;k<n;k++){const f=(k+.5)/n,h=lo+(hi-lo)*(k+1)/n;g.push(P(box(1.5,.5,.42),STONE[w][k%3],x+ux*(f-.5)*1.1,h-.22,z+uz*(f-.5)*1.1,0,ry,0))}
-  const sx=x+ux*.9-uz*1.45,sz=z+uz*.9+ux*1.45;flags[a].visible=true;flags[a].position.set(sx,1.75+hi,sz);g.push(P(cyl(.05,.05,1.8,5),'#8a5a34',sx-.6,.75+hi,sz-.15),P(cyl(.05,.05,1.8,5),'#8a5a34',sx+.6,.75+hi,sz-.15))}
+  const sx=x-ux*1.1-uz*1.45,sz=z-uz*1.1+ux*1.45;flags[a].visible=true;flags[a].position.set(sx,1.55,sz);SIGNS[a]=[sx,sz];g.push(P(cyl(.05,.05,1.8,5),'#8a5a34',sx-.6,.65,sz-.15),P(cyl(.05,.05,1.8,5),'#8a5a34',sx+.6,.65,sz-.15))}
  g.push(P(cyl(1.5,1.9,.3,14),new T.Color(W.soil).multiplyScalar(.85),LX(w,8),LV[8]-.04,LZ(w,8)),P(cyl(2.3,2.4,.06,18),W.side,STALL.x,.03,STALL.z+1.7),P(box(3.4,.06,3),W.side,BIN.x,.03,BIN.z+.2),P(box(3.6,.06,2.6),W.side,STACK.x,.03,STACK.z));
  let seed=w*97+13;const r=()=>(seed=(seed*16807+11)%2147483647)/2147483647;
-  const s=[],edge=[];for(let i=0;i<30;i++){const t=i/30*6.283+r()*.12,R=MID.R-1.2;if(Math.sin(t)>.62&&i%3!=1)continue;edge.push([MID.x+Math.cos(t)*R,MID.z+Math.sin(t)*R])}
- const bord=[];RG.forEach((a,k)=>{const x=GX+(k%GN)*GS,z=GZ+(k/GN|0)*GS,d=Math.hypot(x-MID.x,z-MID.z);if(a<0&&d>10&&d<MID.R-2&&SG[k]>.28&&SG[k]<.55)bord.push([x,z])});
+  const s=[],edge=[];for(let i=0;i<30;i++){const t=i/30*6.283+r()*.12,R=MID.R-1.2;if(Math.sin(t)>-.15)continue;edge.push([MID.x+Math.cos(t)*R,MID.z+Math.sin(t)*R])}
+ const bord=[];RG.forEach((a,k)=>{const x=GX+(k%GN)*GS,z=GZ+(k/GN|0)*GS,d=Math.hypot(x-MID.x,z-MID.z);if(a<0&&d>10&&d<MID.R-2&&SG[k]>.26&&SG[k]<.42)bord.push([x,z])});
  shade=edge.map(([x,z])=>[x-.3,z-.3,1.7]);shade.push([-1.2,-9.9,3.6],[6.7,-7.9,1.6]);
  /* hier en daar een pol gras of bloem aan de voet van de muurtjes */
  const gr=k=>new T.Color(W.ground).multiplyScalar(k);for(let i=0;i<90&&bord.length;i++){const p=bord[r()*bord.length|0],x=p[0],z=p[1],h=hgt(x,z);if(i%3)for(let t=0;t<3;t++)s.push(P(cone(.07,.42,3),gr(.7+t*.08),x+t*.12-.12,h+.18,z+(t%2)*.1,0,0,(t-1)*.3));else s.push(P(cyl(.025,.025,.35,3),gr(.6),x,h+.15,z),P(ball(.1,0),['#ffffff','#ffc928','#ff7ab8'][i%9/3|0],x,h+.36,z))}
@@ -439,7 +443,8 @@ function stuk(b,i){const u=b.updateRange,o=i*16;if(u.count<0){u.offset=o;u.count
 function rootIn(c){let k=clamp((c.x-MID.x+31.5)/4.2|0,0,14)+15*clamp((c.z-MID.z+31.5)/4.2|0,0,14);while(ground[k].list.length>=190)k=(k+1)%225;const m=c.m=ground[k];c.s=m.list.length;m.list.push(c);m.count=c.s+1;m.visible=true;plant(c)}
 function rootOut(c){const m=c.m;if(!m)return;c.m=null;const e=m.list.pop();m.count=m.list.length;m.visible=m.count>0;if(e!==c){e.s=c.s;m.list[c.s]=e;plant(e)}}
 /* los liggende gewassen: vaste plek per stuk, alleen herschrijven wat beweegt */
-function layL(l){O.position.set(l.x,hgt(l.x,l.z)+.2+l.j*.12+Math.sin(l.t*3.14)*1.1,l.z);O.rotation.set(1.57,l.t*4,l.rot);O.scale.setScalar(.56);O.updateMatrix();const m=LM[l.gold?1:0];m.setMatrixAt(l.s,O.matrix);stuk(m.instanceMatrix,l.s)}
+const SGat=(x,z)=>SG[clamp(Math.round((z-GZ)/GS),0,GN-1)*GN+clamp(Math.round((x-GX)/GS),0,GN-1)];
+function layL(l){/* op een muurtje ligt hij bovenop, nooit erin */O.position.set(l.x,hgt(l.x,l.z)+.2+(SGat(l.x,l.z)<.45?.32:0)+l.j*.12+Math.sin(l.t*3.14)*1.1,l.z);O.rotation.set(1.57,l.t*4,l.rot);O.scale.setScalar(.56);O.updateMatrix();const m=LM[l.gold?1:0];m.setMatrixAt(l.s,O.matrix);stuk(m.instanceMatrix,l.s)}
 function addL(l){const q=LL[l.gold?1:0];if(l.j===undefined)l.j=Math.random();l.s=q.length;q.push(l);loose.push(l);layL(l)}
 function dropL(l){const q=LL[l.gold?1:0],e=q.pop();if(e!==l){e.s=l.s;q[l.s]=e;layL(e)}}
 function addBots(){for(const k in BOTS){let n=bots.filter(b=>b.k==k).length;for(;n<N(k);n++){const g=new T.Group(),m=mesh(botGeo[k]);g.add(m);const l=new T.Mesh(cropGeo[S.world],mat);l.scale.setScalar(.45);l.rotation.x=1.57;l.position.set(0,1.75,-.1);const bx=mesh(crateGeo);bx.scale.setScalar(.8);bx.position.set(0,1.45,-.1);g.add(l,bx);scene.add(g);bots.push({g,m,lm:l,bx,k,id:n,x:rnd(-3,3),z:-2.5,l:lot(),box:[],c:null,cd:0,idle:0})}}}
@@ -534,6 +539,8 @@ addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);addEventListener('blur'
 /* ---------- Spelregels ---------- */
 let heavy=false,cd=0,gcd=0,sellT=0,dropT=0,anim=0,walkT=0,tg=[],shake=0,time=0,uiT=0,saveT=0,raking=false,sucking=false,sucB=0,near='',reach=0;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+/* niets blijft in of achter de schuur of in de kraam liggen: rolt eruit naar het erf */
+function out(l){if(l.x>-4&&l.x<2&&l.z>-13&&l.z<-7.9){l.z=-7.8;layL(l)}else if(Math.abs(l.x-STALL.x)<2&&l.z<STALL.z+1&&l.z>STALL.z-2.6){l.z=STALL.z+1.1;layL(l)}else if(l.x>5.6&&l.x<8.2&&l.z>-10&&l.z<-7){l.x=l.x<6.9?5.5:8.3;layL(l)}}
 function drop(x,z,v,a,gold,push=1.6){const q=rnd(0,6.28);addL({x,z,v,a,gold,t:0,vx:Math.cos(q)*push,vz:Math.sin(q)*push,rot:rnd(0,6.28)})}
 const gem=(n,x,z)=>{S.gems+=n;pop(`+${n} gem${n>1?'s':''}`,x,2.4,z,1);snd(990,1980,.3)};
 function tug(c,p){c.hp-=p;c.k=1;hot.add(c);burst(c.x,.15,c.z,W0().soil,c.king?4:1);if(c.hp>0)return false;const W=W0(),V=vOf(S.world);c.up=false;st('pulled');c.by=null;c.k=0;
@@ -576,6 +583,7 @@ function step(dt){
  /* wat los ligt: stuiteren, harken, in de pakbak */
  const fx=Math.sin(me.rotation.y),fz=Math.cos(me.rotation.y),rw=rake(L('hark')),rd=1.6+L('hdiep')*.3,sr=sucR(L('zber'));let mag=on('magneet'),swept=0,room0=cap(L('tas'))-S.bag.n;sucB=Math.min(sucking?sucB+sucN(L('zkr'))*dt:0,6);
  for(const l of loose){if(l.t<1){l.t=Math.min(1,l.t+dt*2.2);l.x+=l.vx*dt*(1-l.t)*2;l.z+=l.vz*dt*(1-l.t)*2;layL(l)}
+  out(l);
   if(mag&&room0>0&&l.t>.4&&Math.abs(l.x-p.x)<3&&dist(l,p)<3){room0--;l.gone=1;put(S.bag,l.v,l.a);if(Math.random()<.3)fly((l.gold?goldGeo:cropGeo)[S.world],[l.x,.4,l.z],me,.5);if(S.step<3)S.step=3;continue}
   if(sucking&&room0>0&&l.t>.4&&Math.abs(l.x-p.x)<sr){const d=dist(l,p);if(d<sr){if(d<.7){if(sucB>=1){sucB--;room0--;l.gone=1;st('sucked');put(S.bag,l.v,l.a);swept++;if(Math.random()<.3)fly((l.gold?goldGeo:cropGeo)[S.world],[l.x,.4,l.z],me,.5);if(S.step<3)S.step=3;continue}}else{const q=Math.min(d,dt*7)/d;l.x+=(p.x-l.x)*q;l.z+=(p.z-l.z)*q;l.rot+=dt*12;layL(l)}}}
   if(raking&&moving&&l.t>.4){const dx=l.x-p.x,dz=l.z-p.z,al=dx*fx+dz*fz,pe=dx*fz-dz*fx;if(al>1.5-rd&&al<1.5+l.j*.7&&Math.abs(pe)<rw){const q=pe*(1-dt*.8);const h=1.5+l.j*.7;l.x=p.x+fx*h+fz*q;l.z=p.z+fz*h-fx*q;ring0(l,MID.R-1.1);l.rot+=dt*9;layL(l);swept++}}
