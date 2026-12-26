@@ -7,7 +7,7 @@
 <meta property="og:title" content="Pull 'Em Up"><meta property="og:description" content="Start with one carrot per pull and end with an army of robots on the moon."><meta property="og:type" content="website"><meta property="og:url" content="https://gijsvandengoor.github.io/"><meta property="og:image" content="https://gijsvandengoor.github.io/icon-512.png">
 <script>
 /* App-laag: installeren, opslag vasthouden en automatische updates. Bonus: startmunten voor testers, op 0 zetten als de test klaar is. */
-window.APP={v:'2.0.0',bonus:1000,prompt:null,
+window.APP={v:'2.0.1',bonus:1000,prompt:null,
  apk:/TrekApp/.test(navigator.userAgent),
  get app(){return this.apk||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true},
  row(row){return this.app?row('Version '+this.v,'Updates itself',window.TrekNative?'<button class="btn" data-a="i:0">Check</button>':''):row('Install as an app','Its own icon, full screen, and your progress stays saved','<button class="btn" data-a="i:0">Install</button>')},
@@ -369,14 +369,15 @@ const field=(w,x,z)=>{const mx=x-MID.x,mz=z-MID.z,d0=Math.hypot(mx,mz),t=Math.at
 const RW=new Int8Array(GN*GN);
 function land(w){const nb=Array.from({length:11},()=>new Set());for(let j=0;j<GN;j++)for(let i=0;i<GN;i++){const k=j*GN+i,a=field(w,GX+i*GS,GZ+j*GS);SG[k]=RD;RG[k]=RD>.55?a:-1;RW[k]=RAW;if(i&&RW[k-1]!=RAW){nb[RAW].add(RW[k-1]);nb[RW[k-1]].add(RAW)}if(j&&RW[k-GN]!=RAW){nb[RAW].add(RW[k-GN]);nb[RW[k-GN]].add(RAW)}}
  /* buren krijgen altijd een ander niveau */
- const S4=[.45,1.15,1.85,2.55];LV=Array(11).fill(-1);LV[9]=0;LV[10]=.1;for(let a=8;a>=0;a--){const free=S4.map((h,i)=>[h,i]).filter(([h])=>![...nb[a]].some(b=>b<9&&LV[b]==h));LV[a]=(free[(a*3+w)%Math.max(1,free.length)]||[S4[a%4]])[0]}
+ /* bijna alles ligt gelijk, hooguit drie velden per wereld een halve meter hoger */
+ LV=Array(11).fill(.06);LV[9]=0;LV[10]=.06;let up=0;for(let i=0;i<9&&up<3;i++){const a=(i*4+w*2+8)%9;if([...nb[a]].some(b=>b<9&&LV[b]>.3))continue;LV[a]=.5;up++}
  for(let k=0;k<GN*GN;k++)HG[k]=LV[RW[k]]}
 /* muurtjes: volg de grens tussen twee velden en stapel daar stenen op */
 const STONE=[['#a8a398','#8e897e','#c2bcae'],['#d9bd8a','#c4a56f','#ead3a4'],['#b9cfe2','#9db8d0','#d9e7f3'],['#a8663f','#8a4f2e','#ffd9ea'],['#6a5660','#53434c','#80676f'],['#a3a4bb','#8a8ba4','#bdbed2']];
 function walls(w,rr,gates){const out=[[],[],[],[]],raw=(x,z)=>{field(w,x,z);return RAW},cut=(x1,z1,x2,z2,A)=>{let a=0,b=1;for(let i=0;i<7;i++){const m=(a+b)/2;raw(x1+(x2-x1)*m,z1+(z2-z1)*m)==A?a=m:b=m}return[x1+(x2-x1)*a,z1+(z2-z1)*a]};
  for(let j=0;j<GN-1;j++)for(let i=0;i<GN-1;i++){const k=j*GN+i,c=[RW[k],RW[k+1],RW[k+GN+1],RW[k+GN]];if(c[0]==c[1]&&c[1]==c[2]&&c[2]==c[3])continue;const x=GX+i*GS,z=GZ+j*GS,P4=[[x,z],[x+GS,z],[x+GS,z+GS],[x,z+GS]],pt=[];for(let e=0;e<4;e++){const f=(e+1)%4;if(c[e]!=c[f])pt.push(cut(...P4[e],...P4[f],c[e]))}if(pt.length<2)continue;
   const [p,q]=pt,mx=(p[0]+q[0])/2,mz=(p[1]+q[1])/2,len=Math.hypot(q[0]-p[0],q[1]-p[1]);if(len<.08)continue;if(gates.some(g=>Math.hypot(g[0]-mx,g[1]-mz)<.95))continue;
-  const hs=c.map(a=>LV[a]),lo=Math.min(...hs),hi=Math.max(...hs),ang=-Math.atan2(q[1]-p[1],q[0]-p[0]),H=hi-lo+.26,n=Math.max(1,Math.round(H/.42)),o=out[(mx>MID.x?1:0)+(mz>MID.z?2:0)],col=STONE[w];
+  const hs=c.map(a=>LV[a]),lo=Math.min(...hs),hi=Math.max(...hs),ang=-Math.atan2(q[1]-p[1],q[0]-p[0]),H=hi-lo+.18,n=Math.max(1,Math.round(H/.36)),o=out[(mx>MID.x?1:0)+(mz>MID.z?2:0)],col=STONE[w];
   for(let y=0;y<n;y++){const h=H/n;o.push(P(box(len+.14+rr()*.1,h*(.96+rr()*.1),.44+rr()*.14),col[rr()*3|0],mx+(rr()-.5)*.05,lo+h*(y+.5)-.03,mz+(rr()-.5)*.05,(rr()-.5)*.08,ang+(rr()-.5)*.14,(rr()-.5)*.07))}}
  return out}
 /* hoogte op elke plek, vloeiend tussen de rasterpunten */
