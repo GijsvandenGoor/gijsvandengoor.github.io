@@ -7,7 +7,7 @@
 <meta property="og:title" content="Pull 'Em Up"><meta property="og:description" content="Start with one carrot per pull and end with an army of robots on the moon."><meta property="og:type" content="website"><meta property="og:url" content="https://gijsvandengoor.github.io/"><meta property="og:image" content="https://gijsvandengoor.github.io/icon-512.png">
 <script>
 /* App-laag: installeren, opslag vasthouden en automatische updates. Bonus: startmunten voor testers, op 0 zetten als de test klaar is. */
-window.APP={v:'2.2.0',bonus:1000,prompt:null,
+window.APP={v:'2.2.1',bonus:1000,prompt:null,
  apk:/TrekApp/.test(navigator.userAgent),
  get app(){return this.apk||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true},
  row(row){return this.app?row('Version '+this.v,'Updates itself',window.TrekNative?'<button class="btn" data-a="i:0">Check</button>':''):row('Install as an app','Its own icon, full screen, and your progress stays saved','<button class="btn" data-a="i:0">Install</button>')},
@@ -127,11 +127,11 @@ if(!T)$('fadet').textContent='Loading failed. Refresh the page.';
 /* ---------- Balans: hier stel je het spel bij ---------- */
 const WORLDS=[
  {n:'Veggie Garden',crop:'Carrot',many:'carrots',hp:3,val:1,sky:'#8fd8f5',sea:'#4db4e0',ground:'#84cc4e',side:'#8a5a34',soil:'#7a4a2a'},
- {n:'Tropical Beach',crop:'Pineapple',many:'pineapples',hp:55,val:4,sky:'#ffd9a0',sea:'#22c3c0',ground:'#ffe3a1',side:'#e0b267',soil:'#d9a758'},
- {n:'Snow Village',crop:'Ice turnip',many:'ice turnips',hp:750,val:14,sky:'#bfe0ff',sea:'#5a93d6',ground:'#f7fbff',side:'#a9cdec',soil:'#b4cfe6'},
- {n:'Candy Land',crop:'Lollipop',many:'lollipops',hp:3800,val:45,sky:'#ffc6e5',sea:'#9a5be0',ground:'#ff9fcb',side:'#7b4326',soil:'#6b3a22'},
- {n:'Volcano',crop:'Fire beet',many:'fire beets',hp:20000,val:140,sky:'#5a2436',sea:'#ff6a1a',ground:'#54434d',side:'#2e2229',soil:'#2a1d22'},
- {n:'Moon Base',crop:'Moon crystal',many:'moon crystals',hp:110000,val:420,sky:'#14123a',sea:'#14123a',ground:'#c3c4d6',side:'#85869e',soil:'#8d8ea6'}];
+ {n:'Tropical Beach',crop:'Carrot',many:'carrots',hp:55,val:4,sky:'#ffd9a0',sea:'#22c3c0',ground:'#ffe3a1',side:'#e0b267',soil:'#d9a758'},
+ {n:'Snow Village',crop:'Carrot',many:'carrots',hp:750,val:14,sky:'#bfe0ff',sea:'#5a93d6',ground:'#f7fbff',side:'#a9cdec',soil:'#b4cfe6'},
+ {n:'Candy Land',crop:'Carrot',many:'carrots',hp:3800,val:45,sky:'#ffc6e5',sea:'#9a5be0',ground:'#ff9fcb',side:'#7b4326',soil:'#6b3a22'},
+ {n:'Volcano',crop:'Carrot',many:'carrots',hp:20000,val:140,sky:'#5a2436',sea:'#ff6a1a',ground:'#54434d',side:'#2e2229',soil:'#2a1d22'},
+ {n:'Moon Base',crop:'Carrot',many:'carrots',hp:110000,val:420,sky:'#14123a',sea:'#14123a',ground:'#c3c4d6',side:'#85869e',soil:'#8d8ea6'}];
 const REUS=[4,9,18,32,55,90]; /* kracht nodig voor de reus, per wereld */
 /* Negen velden per wereld, van klein (0) naar groot (8). RAD = gewicht bij het verdelen van het eiland, CNT = aantal gewassen, GEN = blijvende boost in procenten */
 const RAD=[3.4,4.2,5,5.6,6.2,6.8,7.6,8.4,9.4],GEN=[1,1.5,2,2.5,3,3.5,4,5,6],CNT5=RAD.map(r=>Math.round(r*r*Math.PI/.165)),CNT6=[420,520,650,780,920,1080,1250,1480,1800],CNT=[490,610,770,920,1090,1270,1480,1750,2120],AREAS=9,OFF=CNT.map((_,i)=>CNT.slice(0,i).reduce((a,b)=>a+b,0)),KI=CNT.reduce((a,b)=>a+b,0),NEED=6,CRATE=1.5,BONUS=.5;
@@ -306,6 +306,8 @@ const scene=new T.Scene(),cam=new T.PerspectiveCamera(48,1,.1,150);
 const hemi=new T.HemisphereLight('#ffffff','#a898c0',.6),sun=new T.DirectionalLight('#fff0cc',.52);scene.add(hemi,sun,sun.target);
 const shot=(geo,bg,y,d)=>{const s=new T.Scene(),c=new T.PerspectiveCamera(35,1,.1,30);s.background=new T.Color(bg);s.add(new T.HemisphereLight('#fff','#b8a8c8',.7));const l=new T.DirectionalLight('#fff',.45);l.position.set(3,5,4);s.add(l);const m=new T.Mesh(geo,mat);m.rotation.y=.5;s.add(m);c.position.set(0,y+.8,d);c.lookAt(0,y,0);R.render(s,c);return cv.toDataURL('image/png')};
 R.setPixelRatio(1);R.setSize(132,132,false);
+/* overal wortels, in elke wereld dezelfde */
+CROPS.fill(CROPS[0]);LOW.fill(LOW[0]);
 const cropGeo=CROPS.map(f=>merge(f())),goldGeo=CROPS.map(f=>merge(f(),'#ffd22e')),botGeo={},botImg={};
 Object.keys(BOTS).forEach((k,i)=>{botGeo[k]=merge(botParts(BOTS[k]));botImg[k]=shot(botGeo[k],['#e9d8ff','#ffe08a','#8fd8f5','#c8f0b0','#ffd0a8','#2b1a3d'][i],.8,4)});
 /* gooit driehoekjes weg die geen oppervlak hebben of plat naar de grond wijzen: scheelt meer dan de helft */
@@ -441,7 +443,7 @@ function build(w){
  hot.clear();crops=scatter(w).map(([x,z,a,rot,sz,lean],i)=>{const mx=a<0?reus(w)*60:hpOf(w);return{i,x,z,a,king:a<0,up:Q.g[i]=='1',max:mx,hp:mx,k:0,by:null,rot,sz,lean}});crops.forEach(c=>{if(c.up&&!c.king)rootIn(c);else plant(c)});
  loose=[];Q.loose.forEach(([x,z,v,a,gd])=>addL({x,z,v,a,gold:gd,t:1,vx:0,vz:0,rot:x*9,j:Math.abs(z*7%1)}));
  Q.done.forEach((d,a)=>d&&cover(a,1));
- load.forEach(m=>m.geometry=cropGeo[w]);binFill.material=new T.MeshLambertMaterial({color:new T.Color(['#ff7f1f','#ffb91f','#a57bea','#ff3f7f','#e8261c','#38c7d9'][w])});
+ load.forEach(m=>m.geometry=cropGeo[w]);binFill.material=new T.MeshLambertMaterial({color:new T.Color(['#ff7f1f','#ffb91f','#a57bea','#ff3f7f','#e8261c','#38c7d9'][0])});
  world.traverse(o=>{if(o!==kingM){o.updateMatrix();o.matrixAutoUpdate=false}});
  scene.add(world);me.position.set(0,0,-1.2);me.rotation.y=0;
  bots.forEach((b,i)=>{b.x=rnd(-7,6);b.z=-2;b.c=null;b.l=lot();b.box=[]})}
