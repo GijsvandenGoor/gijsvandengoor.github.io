@@ -7,7 +7,7 @@
 <meta property="og:title" content="Pull 'Em Up"><meta property="og:description" content="Start with one carrot per pull and end with an army of robots on the moon."><meta property="og:type" content="website"><meta property="og:url" content="https://gijsvandengoor.github.io/"><meta property="og:image" content="https://gijsvandengoor.github.io/icon-512.png">
 <script>
 /* App-laag: installeren, opslag vasthouden en automatische updates. Bonus: startmunten voor testers, op 0 zetten als de test klaar is. */
-window.APP={v:'1.8.0',bonus:1000,prompt:null,
+window.APP={v:'1.9.0',bonus:1000,prompt:null,
  apk:/TrekApp/.test(navigator.userAgent),
  get app(){return this.apk||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true},
  row(row){return this.app?row('Version '+this.v,'Updates itself',window.TrekNative?'<button class="btn" data-a="i:0">Check</button>':''):row('Install as an app','Its own icon, full screen, and your progress stays saved','<button class="btn" data-a="i:0">Install</button>')},
@@ -359,46 +359,60 @@ function pop(txt,x,y,z,big){if(quiet)return;y+=hgt(x,z);if(pops.length>12)pops.s
 
 
 /* willekeurig verspreid, maar per wereld altijd hetzelfde zodat je voortgang klopt */
-/* ---------- Landschap: velden met grillige randen die op elkaar aansluiten, heuvels en dijkjes ---------- */
+/* ---------- Landschap: vlakke terrassen op verschillende hoogtes, met stapelmuurtjes ertussen ---------- */
 const GS=.6,GN=105,GX=MID.x-31.2,GZ=MID.z-31.2,HG=new Float32Array(GN*GN),RG=new Int8Array(GN*GN),SG=new Float32Array(GN*GN),sm=(v,a,b)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)};
+let RAW=0; /* veldnummer zonder randstrook: 9 = erf rond de kraam, 10 = buitenrand */
+let LV=Array(11).fill(0); /* hoogte per veld */
 let RD=0; /* afstand tot de dichtstbijzijnde grens, gevuld door field() */
 const field=(w,x,z)=>{const mx=x-MID.x,mz=z-MID.z,d0=Math.hypot(mx,mz),t=Math.atan2(mz,mx),wx=x+1.7*Math.sin(z*.33+w*2)+.75*Math.sin(z*.85+x*.4+w),wz=z+1.7*Math.sin(x*.3+w*3+1)+.75*Math.sin(x*.8-z*.45+w);let a=0,b1=1e9,b2=1e9;for(let i=0;i<AREAS;i++){const d=Math.hypot(wx-LX(w,i),wz-LZ(w,i))-WT[w][i];if(d<b1){b2=b1;b1=d;a=i}else if(d<b2)b2=d}
- RD=Math.min((b2-b1)*.62,d0-(8.7+.6*Math.sin(t*3+w)+.35*Math.sin(t*7+w*2)),28.3+.45*Math.sin(t*5+w)+.3*Math.sin(t*11)-d0);return a};
-function land(w){for(let j=0;j<GN;j++)for(let i=0;i<GN;i++){const x=GX+i*GS,z=GZ+j*GS,k=j*GN+i,d0=Math.hypot(x-MID.x,z-MID.z),a=field(w,x,z);SG[k]=RD;RG[k]=RD>.7?a:-1;const hill=1.45*Math.sin(x*.17+w*1.3)*Math.cos(z*.15+w*2)+.85*Math.sin(x*.3-z*.24+w*3)+.3*Math.sin(x*.6+z*.5)+1.35,bank=.5*(1-sm(Math.abs(RD),0,1.15));HG[k]=(Math.max(-.1,hill)+(d0>9.5?bank:0))*sm(d0,8.6,14)*(1-sm(d0,27.8,29.7))}}
+ const m0=d0-(8.7+.6*Math.sin(t*3+w)+.35*Math.sin(t*7+w*2)),m1=28.3+.45*Math.sin(t*5+w)+.3*Math.sin(t*11)-d0;RAW=m0<0?9:m1<0?10:a;RD=Math.min((b2-b1)*.62,m0,m1);return a};
+const RW=new Int8Array(GN*GN);
+function land(w){const nb=Array.from({length:11},()=>new Set());for(let j=0;j<GN;j++)for(let i=0;i<GN;i++){const k=j*GN+i,a=field(w,GX+i*GS,GZ+j*GS);SG[k]=RD;RG[k]=RD>.55?a:-1;RW[k]=RAW;if(i&&RW[k-1]!=RAW){nb[RAW].add(RW[k-1]);nb[RW[k-1]].add(RAW)}if(j&&RW[k-GN]!=RAW){nb[RAW].add(RW[k-GN]);nb[RW[k-GN]].add(RAW)}}
+ /* buren krijgen altijd een ander niveau */
+ const S4=[.45,1.15,1.85,2.55];LV=Array(11).fill(-1);LV[9]=0;LV[10]=.1;for(let a=8;a>=0;a--){const free=S4.map((h,i)=>[h,i]).filter(([h])=>![...nb[a]].some(b=>b<9&&LV[b]==h));LV[a]=(free[(a*3+w)%Math.max(1,free.length)]||[S4[a%4]])[0]}
+ for(let k=0;k<GN*GN;k++)HG[k]=LV[RW[k]]}
+/* muurtjes: volg de grens tussen twee velden en stapel daar stenen op */
+const STONE=[['#a8a398','#8e897e','#c2bcae'],['#d9bd8a','#c4a56f','#ead3a4'],['#b9cfe2','#9db8d0','#d9e7f3'],['#a8663f','#8a4f2e','#ffd9ea'],['#6a5660','#53434c','#80676f'],['#a3a4bb','#8a8ba4','#bdbed2']];
+function walls(w,rr,gates){const out=[[],[],[],[]],raw=(x,z)=>{field(w,x,z);return RAW},cut=(x1,z1,x2,z2,A)=>{let a=0,b=1;for(let i=0;i<7;i++){const m=(a+b)/2;raw(x1+(x2-x1)*m,z1+(z2-z1)*m)==A?a=m:b=m}return[x1+(x2-x1)*a,z1+(z2-z1)*a]};
+ for(let j=0;j<GN-1;j++)for(let i=0;i<GN-1;i++){const k=j*GN+i,c=[RW[k],RW[k+1],RW[k+GN+1],RW[k+GN]];if(c[0]==c[1]&&c[1]==c[2]&&c[2]==c[3])continue;const x=GX+i*GS,z=GZ+j*GS,P4=[[x,z],[x+GS,z],[x+GS,z+GS],[x,z+GS]],pt=[];for(let e=0;e<4;e++){const f=(e+1)%4;if(c[e]!=c[f])pt.push(cut(...P4[e],...P4[f],c[e]))}if(pt.length<2)continue;
+  const [p,q]=pt,mx=(p[0]+q[0])/2,mz=(p[1]+q[1])/2,len=Math.hypot(q[0]-p[0],q[1]-p[1]);if(len<.08)continue;if(gates.some(g=>Math.hypot(g[0]-mx,g[1]-mz)<.95))continue;
+  const hs=c.map(a=>LV[a]),lo=Math.min(...hs),hi=Math.max(...hs),ang=-Math.atan2(q[1]-p[1],q[0]-p[0]),H=hi-lo+.26,n=Math.max(1,Math.round(H/.42)),o=out[(mx>MID.x?1:0)+(mz>MID.z?2:0)],col=STONE[w];
+  for(let y=0;y<n;y++){const h=H/n;o.push(P(box(len+.14+rr()*.1,h*(.96+rr()*.1),.44+rr()*.14),col[rr()*3|0],mx+(rr()-.5)*.05,lo+h*(y+.5)-.03,mz+(rr()-.5)*.05,(rr()-.5)*.08,ang+(rr()-.5)*.14,(rr()-.5)*.07))}}
+ return out}
 /* hoogte op elke plek, vloeiend tussen de rasterpunten */
 const hgt=(x,z)=>{const u=clamp((x-GX)/GS,0,GN-1.001),v=clamp((z-GZ)/GS,0,GN-1.001),i=u|0,j=v|0,f=u-i,g=v-j,k=j*GN+i;return(HG[k]*(1-f)+HG[k+1]*f)*(1-g)+(HG[k+GN]*(1-f)+HG[k+GN+1]*f)*g};
 const NV=new T.Vector3(),UP=new T.Vector3(0,1,0),slope=(x,z)=>NV.set(hgt(x-.5,z)-hgt(x+.5,z),1,hgt(x,z-.5)-hgt(x,z+.5)).normalize();
 const near0=(x,z)=>RG[clamp(Math.round((z-GZ)/GS),0,GN-1)*GN+clamp(Math.round((x-GX)/GS),0,GN-1)];
 /* willekeurig verspreid, maar per wereld altijd hetzelfde zodat je voortgang klopt */
 const scatter=w=>{let q=w*7919+101;const r=()=>(q=(q*16807+11)%2147483647)/2147483647,o=[],cells=RAD.map(()=>[]);RG.forEach((a,k)=>{if(a>=0)cells[a].push(k)});
- for(let a=0;a<AREAS;a++){const H=new Map(),C=cells[a],X=LX(w,a),Z=LZ(w,a);let n=0,tries=0;while(n<CNT[a]){const k=C[r()*C.length|0],x=GX+(k%GN+r()-.5)*GS,z=GZ+((k/GN|0)+r()-.5)*GS,free=tries++>CNT[a]*16;if(a==8&&Math.hypot(x-X,z-Z)<1.95)continue;if(!free){if(field(w,x,z)!=a||RD<.62)continue;const cx=Math.floor(x/.3),cz=Math.floor(z/.3);let ok=1;for(let i=-1;i<2&&ok;i++)for(let j=-1;j<2;j++){const p=H.get((cx+i)*1e4+cz+j);if(p&&(p[0]-x)**2+(p[1]-z)**2<.066){ok=0;break}}if(!ok)continue;H.set(cx*1e4+cz,[x,z])}n++;o.push([x,z,a,r()*6.28,.42+r()*r()*.42,(r()-.5)*.7])}}o.push([LX(w,8),LZ(w,8),-1,0,3,0]);return o};
+ for(let a=0;a<AREAS;a++){const H=new Map(),C=cells[a],X=LX(w,a),Z=LZ(w,a);let n=0,tries=0;while(n<CNT[a]){const k=C[r()*C.length|0],x=GX+(k%GN+r()-.5)*GS,z=GZ+((k/GN|0)+r()-.5)*GS,free=tries++>CNT[a]*16;if(a==8&&Math.hypot(x-X,z-Z)<1.95)continue;if(!free){if(field(w,x,z)!=a||RD<.5)continue;const cx=Math.floor(x/.3),cz=Math.floor(z/.3);let ok=1;for(let i=-1;i<2&&ok;i++)for(let j=-1;j<2;j++){const p=H.get((cx+i)*1e4+cz+j);if(p&&(p[0]-x)**2+(p[1]-z)**2<.066){ok=0;break}}if(!ok)continue;H.set(cx*1e4+cz,[x,z])}n++;o.push([x,z,a,r()*6.28,.42+r()*r()*.42,(r()-.5)*.7])}}o.push([LX(w,8),LZ(w,8),-1,0,3,0]);return o};
 /* in welk veld sta je? */
 const inC=(x,z)=>near0(x,z),ring0=(o,R)=>{const x=o.x-MID.x,z=o.z-MID.z,d=Math.hypot(x,z);if(d>R){o.x=MID.x+x*R/d;o.z=MID.z+z*R/d}};
 const flags=GEN.map(g=>{const m=sign('+'+g+'%','#2b1a3d');m.scale.setScalar(.8);return m});
 
 /* kleurt de grond: aarde in de velden, gras op de grenzen, verkochte velden groen */
 let terra=null,shade=[];
-function paint(){const W=W0(),Q=Wd(),c=terra.geometry.attributes.color.array,G=new T.Color(W.ground),E=new T.Color(W.soil),D=G.clone().lerp(new T.Color('#ffffff'),.25),A=new T.Color(),B=new T.Color();for(let k=0;k<GN*GN;k++){const i=k%GN,j=k/GN|0,x=GX+i*GS,z=GZ+j*GS,nz=Math.sin(i*12.9898+j*78.233)*43758.5453,n=.94+.12*(nz-Math.floor(nz)),a=field(S.world,x,z),t=sm(RD,.35,.8);A.copy(G).multiplyScalar(n*(1-.12*(1-sm(Math.abs(RD),0,.9))));if(t>0){if(Q.done[a])B.copy(D).multiplyScalar(n);else B.copy(E).multiplyScalar(n*[1,1.12,.9,1.06,.95,1.1,.92,1.04,.98][a]);A.lerp(B,t)}for(const [sx,sz,sr] of shade){const d=Math.hypot(x-sx,z-sz);if(d<sr)A.multiplyScalar(.74+.26*d/sr)}c[k*3]=A.r;c[k*3+1]=A.g;c[k*3+2]=A.b}terra.geometry.attributes.color.needsUpdate=true}
-function cover(a,first){if(!first)paint();const X=LX(S.world,a),Z=LZ(S.world,a),y0=hgt(X,Z),ps=[P(cyl(.07,.07,3,6),'#ffffff',X,1.5+y0,Z),P(box(1.3,.75,.06),'#ffc928',X+.68,2.6+y0,Z)],C=[];RG.forEach((r,k)=>{if(r==a)C.push(k)});for(let i=0;i<20+RAD[a]*6;i++){const k=C[(i*7919)%C.length],u=GX+(k%GN)*GS,w=GZ+(k/GN|0)*GS,h=hgt(u,w);ps.push(P(ball(.13,0),['#ff5a36','#ffffff','#ffc928','#ff7ab8'][i%4],u,h+.3,w),P(cyl(.03,.03,.3,4),'#3fa535',u,h+.13,w))}const m=mesh(ps);m.own=1;world.add(m);flags[a].visible=false}
+function paint(){const W=W0(),Q=Wd(),c=terra.geometry.attributes.color.array,G=new T.Color(W.ground),E=new T.Color(W.soil),D=G.clone().lerp(new T.Color('#ffffff'),.25),A=new T.Color(),B=new T.Color();for(let k=0;k<GN*GN;k++){const i=k%GN,j=k/GN|0,x=GX+i*GS,z=GZ+j*GS,nz=Math.sin(i*12.9898+j*78.233)*43758.5453,n=.94+.12*(nz-Math.floor(nz)),a=field(S.world,x,z),t=RAW<9?1:0;A.copy(G).multiplyScalar(n);if(t>0){if(Q.done[a])B.copy(D).multiplyScalar(n);else B.copy(E).multiplyScalar(n*[1,1.12,.9,1.06,.95,1.1,.92,1.04,.98][a]);A.lerp(B,t)}/* donkere voet langs de muurtjes */A.multiplyScalar(.7+.3*sm(Math.abs(RD),.1,.75));for(const [sx,sz,sr] of shade){const d=Math.hypot(x-sx,z-sz);if(d<sr)A.multiplyScalar(.74+.26*d/sr)}c[k*3]=A.r;c[k*3+1]=A.g;c[k*3+2]=A.b}terra.geometry.attributes.color.needsUpdate=true}
+function cover(a,first){if(!first)paint();const X=LX(S.world,a),Z=LZ(S.world,a),y0=LV[a],ps=[P(cyl(.07,.07,3,6),'#ffffff',X,1.5+y0,Z),P(box(1.3,.75,.06),'#ffc928',X+.68,2.6+y0,Z)],C=[];RG.forEach((r,k)=>{if(r==a)C.push(k)});for(let i=0;i<20+RAD[a]*6;i++){const k=C[(i*7919)%C.length],u=GX+(k%GN)*GS,w=GZ+(k/GN|0)*GS,h=hgt(u,w);ps.push(P(ball(.13,0),['#ff5a36','#ffffff','#ffc928','#ff7ab8'][i%4],u,h+.3,w),P(cyl(.03,.03,.3,4),'#3fa535',u,h+.13,w))}const m=mesh(ps);m.own=1;world.add(m);flags[a].visible=false}
 function build(w){
  if(world){scene.remove(world);world.traverse(o=>{if(o.own&&o.geometry)o.geometry.dispose()})}
  S.w[w]=S.w[w]||freshWorld();
  const W=WORLDS[w],D=SCENE[w],Q=S.w[w];world=new T.Group();scene.background=new T.Color(W.sky);scene.fog=new T.Fog(W.sky,30,75);
  const add=(ps,sh)=>{const o=mesh(ps,sh);o.own=1;world.add(o);return o};
  land(w);const g=[P(cyl(MID.R-.05,MID.R-.05,.5,64),W.ground,MID.x,-.32,MID.z),P(cyl(MID.R-.2,MID.R-5,3.6,40),W.side,MID.x,-2.3,MID.z)];
- for(let a=0;a<AREAS;a++){/* bordje waar je vanaf de kraam het veld inloopt */const X=LX(w,a),Z=LZ(w,a);let x=X,z=Z;for(let t=0;t<1;t+=.02){x=MID.x+(X-MID.x)*t;z=MID.z+(Z-MID.z)*t;if(near0(x,z)==a)break}const h=hgt(x,z);flags[a].visible=true;flags[a].position.set(x,1.75+h,z);g.push(P(cyl(.05,.05,1.8,5),'#8a5a34',x-.6,.75+h,z-.15),P(cyl(.05,.05,1.8,5),'#8a5a34',x+.6,.75+h,z-.15))}
- g.push(P(cyl(1.5,1.9,.3,14),new T.Color(W.soil).multiplyScalar(.85),LX(w,8),hgt(LX(w,8),LZ(w,8))-.04,LZ(w,8)),P(cyl(2.3,2.4,.06,18),W.side,STALL.x,.03,STALL.z+1.7),P(box(3.4,.06,3),W.side,BIN.x,.03,BIN.z+.2),P(box(3.6,.06,2.6),W.side,STACK.x,.03,STACK.z));
+ const gates=[];for(let a=0;a<AREAS;a++){/* trapje en bordje waar je vanaf de kraam het veld inloopt */const X=LX(w,a),Z=LZ(w,a);let x=X,z=Z,t=0;for(;t<1;t+=.01){x=MID.x+(X-MID.x)*t;z=MID.z+(Z-MID.z)*t;field(w,x,z);if(RAW==a)break}const d=Math.hypot(X-MID.x,Z-MID.z)||1,ux=(X-MID.x)/d,uz=(Z-MID.z)/d,ry=Math.atan2(ux,uz),lo=LV[field(w,x-ux*.5,z-uz*.5)>=0?RAW:9],hi=LV[a],n=Math.max(2,Math.ceil(Math.abs(hi-lo)/.28));gates.push([x,z]);for(let k=0;k<n;k++){const f=(k+.5)/n,h=lo+(hi-lo)*(k+1)/n;g.push(P(box(1.5,.5,.42),STONE[w][k%3],x+ux*(f-.5)*1.1,h-.22,z+uz*(f-.5)*1.1,0,ry,0))}
+  const sx=x+ux*.9-uz*1.45,sz=z+uz*.9+ux*1.45;flags[a].visible=true;flags[a].position.set(sx,1.75+hi,sz);g.push(P(cyl(.05,.05,1.8,5),'#8a5a34',sx-.6,.75+hi,sz-.15),P(cyl(.05,.05,1.8,5),'#8a5a34',sx+.6,.75+hi,sz-.15))}
+ g.push(P(cyl(1.5,1.9,.3,14),new T.Color(W.soil).multiplyScalar(.85),LX(w,8),LV[8]-.04,LZ(w,8)),P(cyl(2.3,2.4,.06,18),W.side,STALL.x,.03,STALL.z+1.7),P(box(3.4,.06,3),W.side,BIN.x,.03,BIN.z+.2),P(box(3.6,.06,2.6),W.side,STACK.x,.03,STACK.z));
  let seed=w*97+13;const r=()=>(seed=(seed*16807+11)%2147483647)/2147483647;
   const s=[],edge=[];for(let i=0;i<30;i++){const t=i/30*6.283+r()*.12,R=MID.R-1.2;if(Math.sin(t)>.62&&i%3!=1)continue;edge.push([MID.x+Math.cos(t)*R,MID.z+Math.sin(t)*R])}
- const bord=[];RG.forEach((a,k)=>{const x=GX+(k%GN)*GS,z=GZ+(k/GN|0)*GS,d=Math.hypot(x-MID.x,z-MID.z);if(a<0&&d>10.5&&d<27&&Math.abs(SG[k])<.35)bord.push([x,z])});
- for(let i=0,n=0;i<300&&n<8&&bord.length;i++){const [x,z]=bord[r()*bord.length|0];if(edge.every(e=>Math.hypot(e[0]-x,e[1]-z)>5)){edge.push([x,z,1]);n++}}
+ const bord=[];RG.forEach((a,k)=>{const x=GX+(k%GN)*GS,z=GZ+(k/GN|0)*GS,d=Math.hypot(x-MID.x,z-MID.z);if(a<0&&d>10&&d<28&&SG[k]>.28&&SG[k]<.55)bord.push([x,z])});
  shade=edge.map(([x,z])=>[x-.3,z-.3,1.7]);shade.push([-1.2,-9.9,3.6],[6.7,-7.9,1.6]);
- /* natuurlijke grenzen: struiken, stenen, pollen en bloemen op de dijkjes */
- const gr=k=>new T.Color(W.ground).multiplyScalar(k);for(let i=0;i<230&&bord.length;i++){const p=bord[r()*bord.length|0],x=p[0]+r()*.5-.25,z=p[1]+r()*.5-.25,h=hgt(x,z),q=r();if(q<.34)s.push(P(ball(.3+r()*.28),gr(.62+r()*.16),x,h+.16,z,r()*3,r()*3,0,1,.8,1));else if(q<.5)s.push(P(ball(.2+r()*.22,0),w==1?'#cdb48a':w>3?W.side:'#a9a9b0',x,h+.08,z,r()*3,r()*3));else if(q<.86)for(let t=0;t<3;t++)s.push(P(cone(.07,.42,3),gr(.7+t*.08),x+t*.12-.12,h+.18,z+(t%2)*.1,0,0,(t-1)*.3));else s.push(P(cyl(.025,.025,.35,3),gr(.6),x,h+.15,z),P(ball(.1,0),['#ffffff','#ffc928','#ff7ab8'][i%3],x,h+.36,z))}
+ /* hier en daar een pol gras of bloem aan de voet van de muurtjes */
+ const gr=k=>new T.Color(W.ground).multiplyScalar(k);for(let i=0;i<90&&bord.length;i++){const p=bord[r()*bord.length|0],x=p[0],z=p[1],h=hgt(x,z);if(i%3)for(let t=0;t<3;t++)s.push(P(cone(.07,.42,3),gr(.7+t*.08),x+t*.12-.12,h+.18,z+(t%2)*.1,0,0,(t-1)*.3));else s.push(P(cyl(.025,.025,.35,3),gr(.6),x,h+.15,z),P(ball(.1,0),['#ffffff','#ffc928','#ff7ab8'][i%9/3|0],x,h+.36,z))}
  edge.forEach(([x,z,sm0],i)=>s.push(...at(i%4==1?D.b:D.a,x,hgt(x,z)-.05,z,(.8+r()*.4)*(sm0?.5:1),i%4==1?.3-r()*.6:r()*6)));
  s.push(...at(D.big,-1,0,-9.7,.85,.1),...at(D.b,6.9,0,-7.7,1,-.2));
  s.push(...at([P(box(3.4,.9,1),'#b9793f',0,.45,0),P(box(3.6,.12,1.2),'#e0a866',0,.95,0),P(box(.14,2.6,.14),'#8a5a34',-1.6,1.3,-.4),P(box(.14,2.6,.14),'#8a5a34',1.6,1.3,-.4),...[0,1,2,3,4,5].map(i=>P(box(.62,.12,1.9),i%2?'#ffffff':'#ff5a36',-1.55+i*.62,2.6,.1,.28)),P(box(.6,.4,.5),'#ffc928',1,1.2,0)],STALL.x,0,STALL.z),...at(CROPS[w](),STALL.x-.9,1.35,STALL.z,.7));
- s.push(...at([P(box(2.4,.7,.12),'#b9793f',0,.35,.75),P(box(2.4,.7,.12),'#a3672f',0,.35,-.75),P(box(.12,.7,1.5),'#a3672f',-1.2,.35,0),P(box(.12,.7,1.5),'#b9793f',1.2,.35,0),P(box(2.3,.08,1.4),'#6b4020',0,.06,0),...[-1.1,1.1].map(x=>P(cyl(.06,.06,2.1,6),'#8a5a34',x,1.05,-.95))],BIN.x,0,BIN.z),...[-1.1,1.1].map(x=>P(cyl(.06,.06,2.1,6),'#8a5a34',STACK.x+x,1.05,STACK.z-.98)));add(s);add(g);
+ s.push(...at([P(box(2.4,.7,.12),'#b9793f',0,.35,.75),P(box(2.4,.7,.12),'#a3672f',0,.35,-.75),P(box(.12,.7,1.5),'#a3672f',-1.2,.35,0),P(box(.12,.7,1.5),'#b9793f',1.2,.35,0),P(box(2.3,.08,1.4),'#6b4020',0,.06,0),...[-1.1,1.1].map(x=>P(cyl(.06,.06,2.1,6),'#8a5a34',x,1.05,-.95))],BIN.x,0,BIN.z),...[-1.1,1.1].map(x=>P(cyl(.06,.06,2.1,6),'#8a5a34',STACK.x+x,1.05,STACK.z-.98)));add(s);add(g);walls(w,r,gates).forEach(q=>q.length&&add(q));
  {const n=GN*GN,pos=new Float32Array(n*3),ix=[];for(let k=0;k<n;k++){let x=GX+(k%GN)*GS,z=GZ+(k/GN|0)*GS;const d=Math.hypot(x-MID.x,z-MID.z);if(d>MID.R){x=MID.x+(x-MID.x)*MID.R/d;z=MID.z+(z-MID.z)*MID.R/d}pos.set([x,HG[k],z],k*3)}for(let j=0;j<GN-1;j++)for(let i=0;i<GN-1;i++){const k=j*GN+i;if(Math.hypot(GX+(i+.5)*GS-MID.x,GZ+(j+.5)*GS-MID.z)>MID.R+.8)continue;if((i+j)%2)ix.push(k,k+GN,k+1,k+1,k+GN,k+GN+1);else ix.push(k,k+GN,k+GN+1,k,k+GN+1,k+1)}
  const q=new T.BufferGeometry();q.setAttribute('position',new T.BufferAttribute(pos,3));q.setAttribute('color',new T.BufferAttribute(new Float32Array(n*3),3));q.setIndex(ix);q.computeVertexNormals();terra=new T.Mesh(q,mat);terra.own=1;world.add(terra);paint()}
  if(w<5){const m=new T.Mesh(new T.CircleGeometry(130,32),new T.MeshBasicMaterial({color:W.sea}));m.rotation.x=-1.57;m.position.y=-2.2;m.own=1;world.add(m);
@@ -414,7 +428,7 @@ function build(w){
  load.forEach(m=>m.geometry=cropGeo[w]);binFill.material=new T.MeshLambertMaterial({color:new T.Color(['#ff7f1f','#ffb91f','#a57bea','#ff3f7f','#e8261c','#38c7d9'][w])});
  scene.add(world);me.position.set(0,0,-1.2);me.rotation.y=0;
  bots.forEach((b,i)=>{b.x=rnd(-7,6);b.z=-2;b.c=null;b.l=lot();b.box=[]})}
-function plant(c){const q=1-c.hp/c.max,s=c.up?c.sz:0;O.position.set(c.x,hgt(c.x,c.z)+.07+(q*.45+c.k*.1)*(c.king?2.4:c.sz),c.z);O.rotation.set(c.lean,c.rot,c.k*Math.sin(time*40)*.14);O.scale.set(s*(1-c.k*.1),s*(1+c.k*.2),s*(1-c.k*.1));if(c.king){kingM.visible=c.up;kingM.position.copy(O.position);kingM.rotation.copy(O.rotation);kingM.scale.copy(O.scale);return}if(!c.up){rootOut(c);return}O.updateMatrix();const m=c.m;m.setMatrixAt(c.s,O.matrix);m.instanceMatrix.needsUpdate=true}
+function plant(c){const q=1-c.hp/c.max,s=c.up?c.sz:0;O.position.set(c.x,LV[c.king?8:c.a]+.05+(q*.45+c.k*.1)*(c.king?2.4:c.sz),c.z);O.rotation.set(c.lean,c.rot,c.k*Math.sin(time*40)*.14);O.scale.set(s*(1-c.k*.1),s*(1+c.k*.2),s*(1-c.k*.1));if(c.king){kingM.visible=c.up;kingM.position.copy(O.position);kingM.rotation.copy(O.rotation);kingM.scale.copy(O.scale);return}if(!c.up){rootOut(c);return}O.updateMatrix();const m=c.m;m.setMatrixAt(c.s,O.matrix);m.instanceMatrix.needsUpdate=true}
 function rootIn(c){let k=clamp((c.x-MID.x+31.2)/7.8|0,0,7)+8*clamp((c.z-MID.z+31.2)/7.8|0,0,7);while(ground[k].list.length>=470)k=(k+1)%64;const m=c.m=ground[k];c.s=m.list.length;m.list.push(c);m.count=c.s+1;m.visible=true;plant(c)}
 function rootOut(c){const m=c.m;if(!m)return;c.m=null;const e=m.list.pop();m.count=m.list.length;m.visible=m.count>0;if(e!==c){e.s=c.s;m.list[c.s]=e;plant(e)}}
 /* los liggende gewassen: vaste plek per stuk, alleen herschrijven wat beweegt */
