@@ -7,12 +7,12 @@
 <meta property="og:title" content="Pull 'Em Up"><meta property="og:description" content="Start with one carrot per pull and end with an army of robots on the moon."><meta property="og:type" content="website"><meta property="og:url" content="https://gijsvandengoor.github.io/"><meta property="og:image" content="https://gijsvandengoor.github.io/icon-512.png">
 <script>
 /* App-laag: installeren, opslag vasthouden en automatische updates. Bonus: startmunten voor testers, op 0 zetten als de test klaar is. */
-window.APP={v:'1.4.0',bonus:1000,prompt:null,
+window.APP={v:'1.4.1',bonus:1000,prompt:null,
  apk:/TrekApp/.test(navigator.userAgent),
  get app(){return this.apk||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true},
- row(row){return this.app?row('Version',this.v+', updates itself',''):row('Install as an app','Its own icon, full screen, and your progress stays saved','<button class="btn" data-a="i:0">Install</button>')},
- install(){if(this.prompt){this.prompt.prompt();this.prompt=null;return}const i=/iphone|ipad|ipod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/mac/i.test(navigator.platform);document.getElementById('insp').textContent=i?'Open this page in Safari, tap the share button and choose "Add to Home Screen".':'Open your browser menu (the three dots) and choose "Install app" or "Add to Home screen".';document.getElementById('ins').classList.add('on')},
- async check(){try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==this.v&&sessionStorage.upd!==j.v){sessionStorage.upd=j.v;this.save&&this.save();location.reload()}}catch(e){}}};
+ row(row){return this.app?row('Version '+this.v,'Updates itself',window.TrekNative?'<button class="btn" data-a="i:0">Check</button>':''):row('Install as an app','Its own icon, full screen, and your progress stays saved','<button class="btn" data-a="i:0">Install</button>')},
+ install(){if(window.TrekNative){TrekNative.check();return}if(this.prompt){this.prompt.prompt();this.prompt=null;return}const i=/iphone|ipad|ipod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/mac/i.test(navigator.platform);document.getElementById('insp').textContent=i?'Open this page in Safari, tap the share button and choose "Add to Home Screen".':'Open your browser menu (the three dots) and choose "Install app" or "Add to Home screen".';document.getElementById('ins').classList.add('on')},
+ async check(){try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(!this.apk&&j.v&&j.v!==this.v&&sessionStorage.upd!==j.v){sessionStorage.upd=j.v;this.save&&this.save();location.reload()}}catch(e){}}};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();APP.prompt=e});
 if(!APP.apk&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 navigator.storage?.persist?.().catch(()=>{});
@@ -650,7 +650,7 @@ function loop(t){requestAnimationFrame(loop);if(document.hidden)return;const goa
 function start(d){let o=d&&d.v?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  /* eenmalige reset (op verzoek): een spel van voor era 1 begint opnieuw, alleen geluid en spaarstand blijven */
  if(o&&!o.era){try{localStorage.setItem(KEY+'-oud',JSON.stringify(o))}catch(e){}o=Object.assign(fresh(),{mute:o.mute||0,eco:o.eco||0})}
- if(o&&o.v==1)o=convert(o);if(o&&o.v==2)o=grow(o,90,6);if(o&&o.v==3)o=grow(o,210,9);if(o&&o.v==4){S=Object.assign(fresh(),o);if(o.run===undefined){S.run=o.coins||0;S.seeds=(o.pres||0)*10}}eco();build(S.world);addBots();const B=window.APP?.bonus||0;if(B&&!o&&!S.gift){S.gift=1;S.coins+=B;setTimeout(()=>toast('Tester bonus',`You start with ${B} coins.`),900)}window.APP&&(window.APP.save=save);ui();away();window.claude?.hot?.snapshot?.(dump);requestAnimationFrame(loop);setTimeout(()=>$('fade').classList.remove('on'),500)}
+ if(o&&o.v==1)o=convert(o);if(o&&o.v==2)o=grow(o,90,6);if(o&&o.v==3)o=grow(o,210,9);if(o&&o.v==4){S=Object.assign(fresh(),o);if(o.run===undefined){S.run=o.coins||0;S.seeds=(o.pres||0)*10}}eco();build(S.world);addBots();const B=window.APP?.bonus||0;if(B&&!o&&!S.gift){S.gift=1;S.coins+=B;setTimeout(()=>toast('Tester bonus',`You start with ${B} coins.`),900)}window.APP&&(window.APP.save=save,window.APP.toast=toast);ui();away();window.claude?.hot?.snapshot?.(dump);requestAnimationFrame(loop);setTimeout(()=>$('fade').classList.remove('on'),500)}
 window.game={R,maxOf,GEMS,today,SONGS,getSong,musicTick,get mus(){return mus},get AC(){return AC},seedsFor,PERKS,ACH,own,ready,TOOLS,step,draw,act,ui,price,bprice,UPS,BOTS,WORLDS,cap,carry,csize,doneN,get S(){return S},get Q(){return Wd()},get crops(){return crops},get loose(){return loose},get bots(){return bots},exportCode,importCode,get tg(){return tg},me,joy,set hold(v){hold=v},set grab(v){grab=v},STALL,BIN,STACK};
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
 }
