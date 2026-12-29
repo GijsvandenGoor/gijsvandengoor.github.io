@@ -1,5 +1,5 @@
 /* Eerst het netwerk, zodat een update meteen werkt; zonder internet de bewaarde versie. Voortgang staat hier los van. */
-const C='trek-v3',F=['./','three.min.js','manifest.webmanifest','icon-192.png','lilita.woff2','nunito-700.woff2','nunito-900.woff2'];
+const C='trek-v4',F=['./','three.min.js','manifest.webmanifest','icon-192.png','icon-180.png','lilita.woff2','nunito-700.woff2','nunito-900.woff2'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.pathname.endsWith('version.json'))return;
