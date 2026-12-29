@@ -4,10 +4,10 @@
 <title>Pull 'Em Up</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#4db4e0"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pull 'Em Up"><meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta property="og:title" content="Pull 'Em Up"><meta property="og:description" content="Start with one carrot per pull and end with an army of robots on the moon."><meta property="og:type" content="website"><meta property="og:url" content="https://gijsvandengoor.github.io/"><meta property="og:image" content="https://gijsvandengoor.github.io/icon-512.png">
+<meta property="og:title" content="Pull 'Em Up"><meta property="og:description" content="Start with one bottle per pull and end with an army of robots on the moon."><meta property="og:type" content="website"><meta property="og:url" content="https://gijsvandengoor.github.io/"><meta property="og:image" content="https://gijsvandengoor.github.io/icon-512.png">
 <script>
 /* App-laag: installeren, opslag vasthouden en automatische updates. Bonus: startmunten voor testers, op 0 zetten als de test klaar is. */
-window.APP={v:'2.2.1',bonus:1000,prompt:null,
+window.APP={v:'2.3.0',bonus:1000,prompt:null,
  apk:/TrekApp/.test(navigator.userAgent),
  get app(){return this.apk||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true},
  row(row){return this.app?row('Version '+this.v,'Updates itself',window.TrekNative?'<button class="btn" data-a="i:0">Check</button>':''):row('Install as an app','Its own icon, full screen, and your progress stays saved','<button class="btn" data-a="i:0">Install</button>')},
@@ -19,7 +19,7 @@ navigator.storage?.persist?.().catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)APP.check()});setInterval(()=>{if(!document.hidden)APP.check()},9e5);addEventListener('load',()=>APP.check());
 </script>
 
-<meta name="claude:search" content="A mobile 3D idle and pulling simulator game. Walk around with a joystick and pull crops loose by hand or pitchfork, pick them up or sweep them with a rake, pack them in crates and sell them. Crops do not grow back; each fully sold field pays a bonus. Upgrades and six kinds of robots automate each step. Six colourful low-poly island worlds: vegetable garden, beach, snow, candy land, volcano and moon. Similar in genre to carrot pulling simulators and farming tycoons.">
+<meta name="claude:search" content="A mobile 3D idle and pulling simulator game. Walk around with a joystick and pull bottles loose by hand or pitchfork, pick them up or sweep them with a rake, pack them in crates and sell them. Bottles do not grow back; each fully sold field pays a bonus. Upgrades and six kinds of robots automate each step. Six colourful low-poly island worlds: vegetable garden, beach, snow, candy land, volcano and moon. Similar in genre to carrot pulling simulators and farming tycoons.">
 <style>@font-face{font-family:"Lilita One";src:url(lilita.woff2) format("woff2")}@font-face{font-family:Nunito;font-weight:700;src:url(nunito-700.woff2) format("woff2")}@font-face{font-family:Nunito;font-weight:900;src:url(nunito-900.woff2) format("woff2")}</style>
 <style>
 :root{color-scheme:light;--ink:#2b1a3d;--card:#fff;--sun:#ffc928;--go:#ff5a36;--ok:#2fb457}
@@ -126,12 +126,12 @@ if(!T)$('fadet').textContent='Loading failed. Refresh the page.';
 
 /* ---------- Balans: hier stel je het spel bij ---------- */
 const WORLDS=[
- {n:'Veggie Garden',crop:'Carrot',many:'carrots',hp:3,val:1,sky:'#8fd8f5',sea:'#4db4e0',ground:'#84cc4e',side:'#8a5a34',soil:'#7a4a2a'},
- {n:'Tropical Beach',crop:'Carrot',many:'carrots',hp:55,val:4,sky:'#ffd9a0',sea:'#22c3c0',ground:'#ffe3a1',side:'#e0b267',soil:'#d9a758'},
- {n:'Snow Village',crop:'Carrot',many:'carrots',hp:750,val:14,sky:'#bfe0ff',sea:'#5a93d6',ground:'#f7fbff',side:'#a9cdec',soil:'#b4cfe6'},
- {n:'Candy Land',crop:'Carrot',many:'carrots',hp:3800,val:45,sky:'#ffc6e5',sea:'#9a5be0',ground:'#ff9fcb',side:'#7b4326',soil:'#6b3a22'},
- {n:'Volcano',crop:'Carrot',many:'carrots',hp:20000,val:140,sky:'#5a2436',sea:'#ff6a1a',ground:'#54434d',side:'#2e2229',soil:'#2a1d22'},
- {n:'Moon Base',crop:'Carrot',many:'carrots',hp:110000,val:420,sky:'#14123a',sea:'#14123a',ground:'#c3c4d6',side:'#85869e',soil:'#8d8ea6'}];
+ {n:'Veggie Garden',crop:'Bottle',many:'bottles',hp:3,val:1,sky:'#8fd8f5',sea:'#4db4e0',ground:'#84cc4e',side:'#8a5a34',soil:'#7a4a2a'},
+ {n:'Tropical Beach',crop:'Bottle',many:'bottles',hp:55,val:4,sky:'#ffd9a0',sea:'#22c3c0',ground:'#ffe3a1',side:'#e0b267',soil:'#d9a758'},
+ {n:'Snow Village',crop:'Bottle',many:'bottles',hp:750,val:14,sky:'#bfe0ff',sea:'#5a93d6',ground:'#f7fbff',side:'#a9cdec',soil:'#b4cfe6'},
+ {n:'Candy Land',crop:'Bottle',many:'bottles',hp:3800,val:45,sky:'#ffc6e5',sea:'#9a5be0',ground:'#ff9fcb',side:'#7b4326',soil:'#6b3a22'},
+ {n:'Volcano',crop:'Bottle',many:'bottles',hp:20000,val:140,sky:'#5a2436',sea:'#ff6a1a',ground:'#54434d',side:'#2e2229',soil:'#2a1d22'},
+ {n:'Moon Base',crop:'Bottle',many:'bottles',hp:110000,val:420,sky:'#14123a',sea:'#14123a',ground:'#c3c4d6',side:'#85869e',soil:'#8d8ea6'}];
 const REUS=[4,9,18,32,55,90]; /* kracht nodig voor de reus, per wereld */
 /* Negen velden per wereld, van klein (0) naar groot (8). RAD = gewicht bij het verdelen van het eiland, CNT = aantal gewassen, GEN = blijvende boost in procenten */
 const RAD=[3.4,4.2,5,5.6,6.2,6.8,7.6,8.4,9.4],GEN=[1,1.5,2,2.5,3,3.5,4,5,6],CNT5=RAD.map(r=>Math.round(r*r*Math.PI/.165)),CNT6=[420,520,650,780,920,1080,1250,1480,1800],CNT=[490,610,770,920,1090,1270,1480,1750,2120],AREAS=9,OFF=CNT.map((_,i)=>CNT.slice(0,i).reduce((a,b)=>a+b,0)),KI=CNT.reduce((a,b)=>a+b,0),NEED=6,CRATE=1.5,BONUS=.5;
@@ -163,7 +163,7 @@ const UPS={
  rieks:{tool:'riek',n:'Fork speed',base:900,g:2.2,max:15,t:l=>`${dec(1/forkT(l))} pulls per second`},
  zber:{tool:'zuig',n:'Vacuum range',base:40e3,g:2.8,max:8,t:l=>`Sucks within ${dec(sucR(l))} metres`},
  zkr:{tool:'zuig',n:'Suction',base:30e3,g:2.3,max:12,t:l=>`${sucN(l)} items per second`},
- zpow:{tool:'zuig',n:'Pull strength',base:60e3,g:1.45,max:99,t:l=>`${fmt(sucP(l))} strength on planted crops`},
+ zpow:{tool:'zuig',n:'Pull strength',base:60e3,g:1.45,max:99,t:l=>`${fmt(sucP(l))} strength on buried bottles`},
  boer:{tool:'rest',n:'Farmer rank',base:150,g:2.05,max:23,t:l=>`${RANKS[rank(l)].n}: +${l*4}% coins and strength`},
  spier:{w:2,tool:'rest',n:'Muscles',base:120,g:1.95,max:15,t:l=>`+${l*5}% strength with every tool`},
  uith:{w:3,tool:'rest',n:'Stamina',base:90,g:2.1,max:9,t:l=>`${42+l*6}% walking speed while pulling`},
@@ -175,15 +175,15 @@ const UPS={
  rsnel:{w:3,n:'Robot motor',base:2500,g:2.3,max:12,bot:1,t:l=>`${100+l*12}% speed`},
  rbak:{w:4,n:'Cargo bed',base:2000,g:2.2,max:12,pm:1,bot:1,t:l=>`+${l*6} items, ${1+Math.floor(l/3)} crate${l>2?'s':''} per trip`}};
 /* Gereedschap speel je op volgorde vrij: eerst genoeg upgrades op het vorige */
-const TOOLS={hand:{n:'Hand'},hark:{n:'Rake',d:'Sweeps loose crops ahead of you to the packing bin',cost:800,after:'hand',lv:12,w:1},riek:{n:'Fork',d:'Pulls up a whole patch at once',cost:8000,after:'hark',lv:8,w:2},zuig:{n:'Vacuum',d:'Pulls crops up and sucks them straight into your backpack',cost:150e3,after:'riek',lv:10,w:4},rest:{n:'Farmer'}};
+const TOOLS={hand:{n:'Hand'},hark:{n:'Rake',d:'Sweeps loose bottles ahead of you to the packing bin',cost:800,after:'hand',lv:12,w:1},riek:{n:'Fork',d:'Pulls up a whole patch at once',cost:8000,after:'hark',lv:8,w:2},zuig:{n:'Vacuum',d:'Pulls bottles up and sucks them straight into your backpack',cost:150e3,after:'riek',lv:10,w:4},rest:{n:'Farmer'}};
 const own=t=>t=='rest'||t=='hand'||!!S.own[t],tlv=t=>Object.keys(UPS).reduce((n,k)=>n+(UPS[k].tool==t?L(k):0),0),ready=t=>S.open>=TOOLS[t].w&&own(TOOLS[t].after)&&tlv(TOOLS[t].after)>=TOOLS[t].lv;
 /* Volgorde van goedkoop naar duur: oprapen, inpakken, verkopen, zuigen, plukken, boren */
 const BOTS={
- raap:{n:'Picker Bot',d:'Picks up crops and takes them to the packing bin',cost:1500,g:3,w:1,max:6,kind:0,c:'#53c3d9',c2:'#ff5a36',cap:15},
+ raap:{n:'Picker Bot',d:'Picks up bottles and takes them to the packing bin',cost:1500,g:3,w:1,max:6,kind:0,c:'#53c3d9',c2:'#ff5a36',cap:15},
  pak:{n:'Packer Bot',d:'Packs everything into crates',cost:5000,g:4,w:2,max:3,kind:2,c:'#ffffff',c2:'#ff7ab8'},
  verkoop:{n:'Seller Bot',d:'Drives crates to the stall and sells them',cost:12e3,g:3.5,w:2,max:4,kind:3,c:'#ffb020',c2:'#4b4b5c'},
  zuig:{n:'Vacuum Bot',d:'Sucks up everything nearby',cost:120e3,g:3.2,w:4,max:5,kind:2,c:'#7d6bff',c2:'#7dffe0',cap:60},
- pluk:{n:'Puller Bot',d:'Pulls crops up',cost:400e3,g:2.6,w:5,max:6,kind:1,c:'#8bd450',c2:'#2b1a3d',pow:30},
+ pluk:{n:'Puller Bot',d:'Pulls bottles up',cost:400e3,g:2.6,w:5,max:6,kind:1,c:'#8bd450',c2:'#2b1a3d',pow:30},
  boor:{n:'Drill Bot',d:'Pulls up a whole patch at once',cost:1.5e6,g:3,w:6,max:5,kind:1,c:'#7a2038',c2:'#ff7a1a',pow:100}};
 /* ---------- Prestige: gouden zaden en wat je ermee koopt (blijft voor altijd) ---------- */
 const PERKS={
@@ -198,17 +198,17 @@ const PERKS={
 const seedsFor=v=>Math.floor(Math.pow(v/5e4,.45)),HARVEST=4; /* vanaf wereld 4 mag je een nieuwe oogst starten */
 /* ---------- Prestaties: elke trede geeft blijvend +1% munten en 2 edelstenen ---------- */
 const ACH={
- pulled:{n:'Veggie Puller',d:'crops pulled',s:[100,1e3,1e4,5e4,25e4,1e6]},
- sold:{n:'Market Trader',d:'crops sold',s:[100,1e3,1e4,5e4,25e4,1e6]},
+ pulled:{n:'Veggie Puller',d:'bottles pulled',s:[100,1e3,1e4,5e4,25e4,1e6]},
+ sold:{n:'Market Trader',d:'bottles sold',s:[100,1e3,1e4,5e4,25e4,1e6]},
  coins:{n:'Rich Farmer',d:'coins earned',s:[1e3,1e5,1e7,1e9,1e11,1e13]},
  crates:{n:'Packer',d:'crates packed',s:[5,50,250,1e3,5e3]},
- gold:{n:'Gold Fever',d:'golden crops found',s:[10,100,1e3,1e4,5e4]},
+ gold:{n:'Gold Fever',d:'golden bottles found',s:[10,100,1e3,1e4,5e4]},
  kings:{n:'Giant Slayer',d:'giants pulled',s:[1,3,6,15,40]},
  ads:{n:'Ad Victim',d:'fake ads clicked',s:[1,10,40]},
  areas:{n:'Landowner',d:'fields sold',s:[1,9,30,100,300]},
  worlds:{n:'Clean Sweep',d:'worlds emptied',s:[1,3,6,15,40]},
- raked:{n:'Rake Master',d:'crops raked into the bin',s:[50,500,5e3,25e3]},
- sucked:{n:'Vacuum Pro',d:'crops vacuumed',s:[100,2e3,2e4,1e5]},
+ raked:{n:'Rake Master',d:'bottles raked into the bin',s:[50,500,5e3,25e3]},
+ sucked:{n:'Vacuum Pro',d:'bottles vacuumed',s:[100,2e3,2e4,1e5]},
  walk:{n:'Wanderer',d:'metres walked',s:[500,5e3,25e3,1e5]},
  quests:{n:'Hard Worker',d:'missions done',s:[3,15,50,150,500]},
  harvest:{n:'Harvest Festival',d:'new harvests',s:[1,3,10,25]}};
@@ -217,13 +217,13 @@ const GEMS={
  munt:{n:'Coin Rain',d:'Double coins, 5 minutes',c:15,sec:300},
  turbo:{n:'Robot Turbo',d:'Robots twice as fast, 5 minutes',c:12,sec:300},
  kracht:{n:'Power Drink',d:'50% more strength, 5 minutes',c:10,sec:300},
- magneet:{n:'Magnet',d:'Loose crops jump into your backpack, 3 minutes',c:8,sec:180},
+ magneet:{n:'Magnet',d:'Loose bottles jump into your backpack, 3 minutes',c:8,sec:180},
  schoen:{n:'Golden shoes',d:'Walk 8% faster forever',c:60,relic:1},
  zak:{n:'Bottomless bag',d:'20% more backpack space forever',c:90,relic:1},
  klaver:{n:'Four-leaf clover',d:'1.5% more chance of gold forever',c:120,relic:1},
  feest:{n:'Party hat',d:'Hat',c:20,hat:1},piraat:{n:'Pirate hat',d:'Hat',c:60,hat:1},kroon:{n:'Crown',d:'Hat',c:150,hat:1}};
 const on=k=>!quiet&&(S.boost[k]||0)>0,luck=()=>2+L('geluk')*.6+P0('goud')+(S.relic.klaver?1.5:0),maxOf=k=>UPS[k].max+(UPS[k].pm||0)*S.pres;
-const QUESTS={pulled:[150,'Pull # crops'],crates:[3,'Pack # crates'],gold:[8,'Find # golden crops'],sold:[150,'Sell # crops'],walk:[400,'Walk # metres']};
+const QUESTS={pulled:[150,'Pull # bottles'],crates:[3,'Pack # crates'],gold:[8,'Find # golden bottles'],sold:[150,'Sell # bottles'],walk:[400,'Walk # metres']};
 const st=(k,n=1)=>S.st[k]=(S.st[k]||0)+n;
 /* rangen van de boer: elke 4 niveaus een nieuwe outfit */
 const RANKS=[{n:'Farmhand',a:'#3f74d0',s:'#ff5a36',b:'#6b4020'},{n:'Gardener',a:'#3c9a4e',s:'#ffd22e',b:'#4a5a2a'},{n:'Cowboy',a:'#8a5a34',s:'#f2f2f2',b:'#4a2c17',x:'star'},{n:'Boss',a:'#2b2b3a',s:'#ffffff',b:'#15151f',x:'tie'},{n:'Knight',a:'#aab6c8',s:'#7d8aa0',b:'#5c6b82',x:'plate'},{n:'Legend',a:'#ffc928',s:'#fff2b0',b:'#c98a00',x:'plate'}],rank=l=>Math.min(5,Math.floor(l/4));
@@ -306,13 +306,16 @@ const scene=new T.Scene(),cam=new T.PerspectiveCamera(48,1,.1,150);
 const hemi=new T.HemisphereLight('#ffffff','#a898c0',.6),sun=new T.DirectionalLight('#fff0cc',.52);scene.add(hemi,sun,sun.target);
 const shot=(geo,bg,y,d)=>{const s=new T.Scene(),c=new T.PerspectiveCamera(35,1,.1,30);s.background=new T.Color(bg);s.add(new T.HemisphereLight('#fff','#b8a8c8',.7));const l=new T.DirectionalLight('#fff',.45);l.position.set(3,5,4);s.add(l);const m=new T.Mesh(geo,mat);m.rotation.y=.5;s.add(m);c.position.set(0,y+.8,d);c.lookAt(0,y,0);R.render(s,c);return cv.toDataURL('image/png')};
 R.setPixelRatio(1);R.setSize(132,132,false);
-/* overal wortels, in elke wereld dezelfde */
-CROPS.fill(CROPS[0]);LOW.fill(LOW[0]);
+/* overal wijnflessen: hals, schouder en etiket steken boven de grond uit */
+const tube=(a,b,h,n)=>new T.CylinderGeometry(a,b,h,n,1,true);
+/* n = zijden, ver = versie voor in de verte: zelfde vorm, minder vlakken */
+const wine=(n,k,ver)=>ver?[P(tube(.21,.21,.28,n),'#f3e2bd',0,-.02,0),P(tube(.08,.21,.36,n),'#1b7a42',0,.3,0),P(cyl(.092,.092,.32,k),'#a5183a',0,.63,0)]:[P(tube(.2,.2,.24,n),'#fff1d2',0,-.02,0),P(tube(.2,.2,.12,n),'#1b7a42',0,.16,0),P(tube(.075,.2,.16,n),'#1f8a4c',0,.3,0),P(tube(.075,.075,.22,k),'#2a9a57',0,.47,0),P(cyl(.092,.092,.24,k),'#a5183a',0,.7,0),P(tube(.2,.2,.6,n),'#17693a',0,-.44,0)];
+CROPS.fill(()=>[...wine(12,10),P(ball(.075),'#a5183a',0,.8,0),P(cyl(.1,.1,.03,10),'#ffd22e',0,.59,0),P(tube(.206,.206,.05,12),'#b01f3f',0,-.09,0),P(tube(.206,.206,.025,12),'#e0b13a',0,.07,0),P(cyl(.2,.2,.02,12),'#17693a',0,-.74,0)]);LOW.fill(()=>wine(6,4));
 const cropGeo=CROPS.map(f=>merge(f())),goldGeo=CROPS.map(f=>merge(f(),'#ffd22e')),botGeo={},botImg={};
 Object.keys(BOTS).forEach((k,i)=>{botGeo[k]=merge(botParts(BOTS[k]));botImg[k]=shot(botGeo[k],['#e9d8ff','#ffe08a','#8fd8f5','#c8f0b0','#ffd0a8','#2b1a3d'][i],.8,4)});
 /* gooit driehoekjes weg die geen oppervlak hebben of plat naar de grond wijzen: scheelt meer dan de helft */
 const slim=(g,far)=>{const a=g.attributes.position.array,c=g.attributes.color.array,pos=[],col=[],A=new T.Vector3(),B=new T.Vector3(),C=new T.Vector3();for(let i=0;i<a.length;i+=9){A.fromArray(a,i);B.fromArray(a,i+3).sub(A);C.fromArray(a,i+6).sub(A);const n=B.cross(C),l=n.length();if(l<1e-5||n.y/l<-.8)continue;for(let k=i;k<i+9;k++){pos.push(a[k]);col.push(c[k])}}const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(pos,3));o.setAttribute('color',new T.Float32BufferAttribute(col,3));o.computeVertexNormals();return o};
-const standGeo=LOW.map(f=>slim(merge(f())));
+const standGeo=LOW.map(f=>slim(merge(f()))),farGeo=slim(merge(wine(4,3,1)));
 const lowGeo=LOW.map(f=>merge(f())),lowGold=LOW.map(f=>merge(f(),'#ffd22e')),cropImg=cropGeo.map((g,i)=>shot(g,WORLDS[i].ground,-.2,3.4));
 
 /* Zuinig tekenen: scherpte past zich aan het toestel aan, geen dure schaduwpas (wel platte schaduwvlekken) */
@@ -335,7 +338,7 @@ const gear={hark:mesh([P(cyl(.045,.045,1.9,6),'#c98a4a',0,-.35,0),P(box(1.5,.1,.
 gear.zuig=mesh([P(cyl(.09,.09,1.1,8),'#4b4b5c',0,-.3,0),P(cyl(.12,.36,.4,10),'#7d6bff',0,-1,0),P(ring(.36,.04),'#7dffe0',0,-1.2,0,1.57),P(box(.34,.3,.3),'#ffc928',0,.25,0)]);
 for(const k in gear){gear[k].position.set(0,1.15,.35);me.add(gear[k])}
 const load=[0,1,2,3,4].map(i=>{const m=new T.Mesh(cropGeo[0],mat);m.scale.setScalar(.5);m.position.set((i%3-1)*.17,1.5+(i>2?.22:0),-.4);m.rotation.set(Math.PI+.2,0,(i%3-1)*.3);m.visible=false;me.add(m);return m});
-const crateParts=[P(box(.95,.6,.7),'#d99a52',0,.3,0),P(box(1,.12,.75),'#b9793f',0,.12,0),P(box(1,.12,.75),'#b9793f',0,.5,0),P(box(.12,.62,.76),'#a3672f',-.4,.3,0),P(box(.12,.62,.76),'#a3672f',.4,.3,0),P(ball(.16),'#ff7f1f',0,.32,.36,0,0,0,1,1,.3)],crateGeo=merge(crateParts);
+const crateParts=[P(box(.95,.6,.7),'#d99a52',0,.3,0),P(box(1,.12,.75),'#b9793f',0,.12,0),P(box(1,.12,.75),'#b9793f',0,.5,0),P(box(.12,.62,.76),'#a3672f',-.4,.3,0),P(box(.12,.62,.76),'#a3672f',.4,.3,0),P(ball(.16),'#b01f3f',0,.32,.36,0,0,0,1,1,.3)],crateGeo=merge(crateParts);
 const held=[0,1,2,3,4,5,6,7].map(i=>{const m=mesh(crateGeo);m.scale.setScalar(.8);m.position.set(0,2.12+i*.5,0);me.add(m);m.visible=false;return m});
 me.add(torso);scene.add(me);
 const HAT={'':[P(cyl(.62,.62,.06,14),'#f3cf72',0,1.82,0),P(cyl(.3,.36,.28,12),'#f3cf72',0,1.97,0),P(cyl(.37,.37,.08,12),'#ff5a36',0,1.88,0)],
@@ -438,12 +441,12 @@ function build(w){
  else{const v=[];for(let i=0;i<600;i++)v.push(rnd(-80,80),rnd(-50,14),rnd(-85,-24));const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(v,3));const pt=new T.Points(q,new T.PointsMaterial({color:'#fff',size:.3,fog:false}));pt.own=1;world.add(pt);add([P(ball(5,2),'#3f8fe0',11,-6,-40),P(ball(3.2,1),'#58c06a',9.6,-4.6,-37.4),P(ball(2.4,1),'#58c06a',13,-7.5,-37)],false).material=new T.MeshLambertMaterial({vertexColors:true,fog:false})}
  hemi.groundColor.set(w==4?'#ff8a4a':'#a898c0');
  const im=(geo,n)=>{const m=new T.InstancedMesh(geo,mat,n);m.frustumCulled=false;world.add(m);return m};
- ground=[];for(let k=0;k<225;k++){const cx=MID.x-31.5+4.2*(k%15)+2.1,cz=MID.z-31.5+4.2*(k/15|0)+2.1,g=new T.BufferGeometry();for(const n in standGeo[w].attributes)g.setAttribute(n,standGeo[w].attributes[n]);g.boundingSphere=new T.Sphere(new T.Vector3(cx,.3,cz),3.5);const m=im(g,190);m.cx=cx;m.cz=cz;m.frustumCulled=true;m.list=[];m.count=0;m.visible=false;ground.push(m)}
+ ground=[];for(let k=0;k<225;k++){const cx=MID.x-31.5+4.2*(k%15)+2.1,cz=MID.z-31.5+4.2*(k/15|0)+2.1,g=new T.BufferGeometry();for(const n in standGeo[w].attributes)g.setAttribute(n,standGeo[w].attributes[n]);g.boundingSphere=new T.Sphere(new T.Vector3(cx,.3,cz),3.5);const g2=new T.BufferGeometry();for(const n in farGeo.attributes)g2.setAttribute(n,farGeo.attributes[n]);g2.boundingSphere=g.boundingSphere;const m=im(g,190);m.near=g;m.far=g2;m.cx=cx;m.cz=cz;m.frustumCulled=true;m.list=[];m.count=0;m.visible=false;ground.push(m)}
  kingM=mesh(cropGeo[w]);world.add(kingM);LM=[im(lowGeo[w],MAXL),im(lowGold[w],MAXL)];LL=[[],[]];
  hot.clear();crops=scatter(w).map(([x,z,a,rot,sz,lean],i)=>{const mx=a<0?reus(w)*60:hpOf(w);return{i,x,z,a,king:a<0,up:Q.g[i]=='1',max:mx,hp:mx,k:0,by:null,rot,sz,lean}});crops.forEach(c=>{if(c.up&&!c.king)rootIn(c);else plant(c)});
  loose=[];Q.loose.forEach(([x,z,v,a,gd])=>addL({x,z,v,a,gold:gd,t:1,vx:0,vz:0,rot:x*9,j:Math.abs(z*7%1)}));
  Q.done.forEach((d,a)=>d&&cover(a,1));
- load.forEach(m=>m.geometry=cropGeo[w]);binFill.material=new T.MeshLambertMaterial({color:new T.Color(['#ff7f1f','#ffb91f','#a57bea','#ff3f7f','#e8261c','#38c7d9'][0])});
+ load.forEach(m=>m.geometry=cropGeo[w]);binFill.material=new T.MeshLambertMaterial({color:new T.Color(['#1f8a4c','#ffb91f','#a57bea','#ff3f7f','#e8261c','#38c7d9'][0])});
  world.traverse(o=>{if(o!==kingM){o.updateMatrix();o.matrixAutoUpdate=false}});
  scene.add(world);me.position.set(0,0,-1.2);me.rotation.y=0;
  bots.forEach((b,i)=>{b.x=rnd(-7,6);b.z=-2;b.c=null;b.l=lot();b.box=[]})}
@@ -465,7 +468,7 @@ addEventListener('pointerup',()=>{try{AC=AC||new(window.AudioContext||webkitAudi
 /* ---------- Muziek: eigen nummers, elk één keer berekend en daarna afgespeeld (kost bijna geen batterij) ---------- */
 /* prog = akkoorden (trap in de toonladder), hook = melodie per maat: trap.lengte in zestienden, r = rust */
 const SONGS=[
- {n:'Carrot Rave',bpm:148,key:60,prog:[0,4,5,3],hook:['4.2 4.1 5.1 4.2 2.2 0.2 2.2 4.4','6.2 6.1 8.1 6.2 4.2 1.2 4.2 6.4','5.2 5.1 7.1 5.2 4.2 2.2 4.2 5.4','3.2 5.2 7.2 9.2 8.2 7.2 5.2 4.2'],up:12},
+ {n:'Wine Rave',bpm:148,key:60,prog:[0,4,5,3],hook:['4.2 4.1 5.1 4.2 2.2 0.2 2.2 4.4','6.2 6.1 8.1 6.2 4.2 1.2 4.2 6.4','5.2 5.1 7.1 5.2 4.2 2.2 4.2 5.4','3.2 5.2 7.2 9.2 8.2 7.2 5.2 4.2'],up:12},
  {n:'Beach Trap',bpm:142,key:65,prog:[3,4,2,5],hook:['5.4 7.2 5.2 3.4 r.2 3.2','6.4 8.2 6.2 4.4 r.2 4.2','6.2 4.2 6.2 8.4 6.2 4.4','9.2 8.2 7.2 5.4 4.2 5.4']},
  {n:'Robot Dance',bpm:152,key:55,prog:[5,3,0,4],hook:['9.3 7.3 5.2 9.3 7.3 5.2','7.3 5.3 3.2 7.3 5.3 8.2','7.3 4.3 2.2 7.3 4.3 9.2','8.3 6.3 4.2 8.2 9.2 8.2 6.2'],up:12},
  {n:'Candy Factory',bpm:156,key:62,prog:[0,3,5,4],hook:['7.1 r.1 7.1 4.1 r.1 4.1 2.2 4.2 7.2 9.4','10.1 r.1 10.1 7.1 r.1 7.1 5.2 7.2 10.2 9.4','9.1 r.1 9.1 7.1 r.1 7.1 5.2 7.2 9.2 7.4','8.2 8.2 6.2 8.2 11.4 9.2 8.2']},
@@ -559,7 +562,7 @@ function tug(c,p){c.hp-=p;c.k=1;hot.add(c);burst(c.x,.15,c.z,W0().soil,c.king?4:
 const earn=v=>{S.coins+=v;S.run+=v;st('coins',v)};
 function sell(b,f){const v=b.v*f*coinM();earn(v);st('sold',b.n);const Q=Wd();b.a.forEach((n,a)=>{Q.sold[a]+=n;if(Q.sold[a]>=CNT[a]&&!Q.done[a])finish(a)});return v}
 /* de volgende wereld hangt alleen af van hoeveel velden er verkocht zijn, nooit van het moment zelf */
-function unlock(){if(S.world<5&&S.open<S.world+2&&doneN(S.world)>=NEED){S.open=S.world+2;const n=WORLDS[S.open-1].n;save();if(!quiet&&!$('modal').classList.contains('on'))ask(n+' is open!',`New there: ${news(S.open).join(', ')}. The crops are tougher but worth more. Go now, or later with the travel sign next to Sell.`,'Go there',()=>go(S.open-1),1)}}
+function unlock(){if(S.world<5&&S.open<S.world+2&&doneN(S.world)>=NEED){S.open=S.world+2;const n=WORLDS[S.open-1].n;save();if(!quiet&&!$('modal').classList.contains('on'))ask(n+' is open!',`New there: ${news(S.open).join(', ')}. The bottles are tougher but worth more. Go now, or later with the travel sign next to Sell.`,'Go there',()=>go(S.open-1),1)}}
 /* controle bij het laden: kwijtgeraakte gewassen tellen alsnog als verkocht, en open werelden kloppen altijd met de verkochte velden */
 function heal(){const N=(x,d=0)=>Number.isFinite(x)?x:d;S.coins=Math.max(0,N(S.coins));S.open=clamp(N(S.open,1)|0,1,6);S.world=clamp(N(S.world)|0,0,5);let got=0;
  for(let w=0;w<6;w++){const Q=S.w[w];if(!Q)continue;if(typeof Q.g!='string'||Q.g.length!=KI+1)Q.g=(String(Q.g||'')+'1'.repeat(KI+1)).slice(0,KI+1);const have=Array(AREAS).fill(0),bag=b=>b&&b.a&&b.a.forEach((n,a)=>have[a]+=N(n));
@@ -644,7 +647,8 @@ function draw(dt){
  let nb=0;const blob=(x,z,k)=>{O.position.set(x-.08,hgt(x-.08,z-.08)+.13,z-.08);O.quaternion.setFromUnitVectors(UP,slope(x,z));O.scale.set(k,1,k);O.updateMatrix();blobs.setMatrixAt(nb++,O.matrix)};blob(p.x,p.z,1.1);for(const b of bots)blob(b.x,b.z,1.35);blobs.count=nb;blobs.instanceMatrix.needsUpdate=true;
  for(const m of bits)if(m.visible){m.life-=dt;m.v[1]-=14*dt;m.position.x+=m.v[0]*dt;m.position.y+=m.v[1]*dt;m.position.z+=m.v[2]*dt;m.rotation.x+=dt*8;m.scale.setScalar(Math.max(.01,m.life*1.6));if(m.life<=0)m.visible=false}
  for(const m of flies)if(m.visible){m.t+=dt*3;if(m.t>=1){m.visible=false;continue}const t=m.t,q=m.b,y=q.isVector3?hgt(q.x,q.z)+1.3:q.y;m.position.set(m.a[0]+(q.x-m.a[0])*t,m.a[1]+(y-m.a[1])*t+Math.sin(t*3.14)*1.4,m.a[2]+(q.z-m.a[2])*t);m.rotation.set(t*6,t*5,0);m.scale.setScalar(m.s*(1-t*.3))}
- trip.position.y=0;tripR.scale.setScalar(tripOpen()?1+Math.sin(time*4)*.06:1);const c0=tg[0];marks.forEach((m,i)=>{const c=S.tool=='hand'&&!c0?.king&&tg[i];m.visible=!!c;if(c)m.position.set(c.x,hgt(c.x,c.z)+.16,c.z)});mark.visible=S.tool=='riek'||S.tool=='zuig'||!!c0&&c0.king;if(S.tool=='riek'||S.tool=='zuig'){mark.position.set(p.x,hgt(p.x,p.z)+.24,p.z);mark.quaternion.setFromUnitVectors(ZZ,slope(p.x,p.z));mark.scale.setScalar(S.tool=='riek'?reach+.1:sucR(L('zber')))}else if(c0){mark.position.set(c0.x,hgt(c0.x,c0.z)+.3,c0.z);mark.rotation.set(-1.57,0,0);mark.scale.setScalar(1.7)}
+ for(const m of ground)if(m.visible){const d=Math.hypot(m.cx-me.position.x,m.cz-me.position.z);m.geometry=d<9?m.near:m.far}
+ tripR.scale.setScalar(tripOpen()?1+Math.sin(time*4)*.06:1);const c0=tg[0];marks.forEach((m,i)=>{const c=S.tool=='hand'&&!c0?.king&&tg[i];m.visible=!!c;if(c)m.position.set(c.x,hgt(c.x,c.z)+.16,c.z)});mark.visible=S.tool=='riek'||S.tool=='zuig'||!!c0&&c0.king;if(S.tool=='riek'||S.tool=='zuig'){mark.position.set(p.x,hgt(p.x,p.z)+.24,p.z);mark.quaternion.setFromUnitVectors(ZZ,slope(p.x,p.z));mark.scale.setScalar(S.tool=='riek'?reach+.1:sucR(L('zber')))}else if(c0){mark.position.set(c0.x,hgt(c0.x,c0.z)+.3,c0.z);mark.rotation.set(-1.57,0,0);mark.scale.setScalar(1.7)}
  const full=S.bag.n>=cap(L('tas')),to=box?STALL:full?BIN:S.world<5&&tripOpen()&&!S.w[S.world+1]?TRIP:null;arrow.visible=!!to;if(to)arrow.position.set(to.x,4+Math.sin(time*5)*.25,to.z+.4);arrow.rotation.y=time*2;
  const port=cam.aspect<1;look.lerp(v3.set(p.x*.96,hgt(p.x,p.z),p.z),Math.min(1,dt*7));shake=Math.max(0,shake-dt);
  cam.position.set(look.x+rnd(-1,1)*shake*.3,look.y+(port?11.6:9),look.z+(port?11.4:10.6));cam.lookAt(look.x,look.y+.5,look.z-(port?.9:1.4));
@@ -669,7 +673,7 @@ function ui(){const Q=Wd(),W=W0(),C=cap(L('tas')),full=S.bag.n>=C,n=doneN(S.worl
  tx(pb,{hark:'RAKE',zuig:'SUCK'}[S.tool]||'PULL');pb.classList.toggle('idle',S.tool=='zuig'?full&&!tg.length:S.tool!='hark'&&!tg.length);
  /* PAK verschijnt alleen als er iets te pakken is */
  const lo=!full&&loose.some(l=>Math.abs(l.x-p.x)<2&&dist(l,p)<2);if(near||lo||grab)pakT=time+.7;gb.classList.toggle('off',time>pakT);tx(gb,near=='bin'?'PACK':near=='stack'?'LIFT':'GRAB');
- const cr=W.crop.toLowerCase();tx($('hint'),heavy&&S.step?`This giant won't budge. You need ${fmt(reus(S.world))} strength and have ${fmt(toolP())}.`:S.step>4?tipNow():S.step==0?'Drag anywhere on the screen to walk.':S.step==1?`Stand next to a crop and hold PULL.`:S.step==2?`The ${cr} is loose. Pick it up with GRAB.`:S.hand.length?'Take your crate to the Sell stall.':near=='bin'?'Press PACK to turn them into a crate.':near=='stack'?'Lift a crate and take it to the Sell stall.':S.step==3?'Take them to Pack (worth 50% more) or straight to Sell.':'Buy your first upgrade from the menu at the top right.');
+ const cr=W.crop.toLowerCase();tx($('hint'),heavy&&S.step?`This giant won't budge. You need ${fmt(reus(S.world))} strength and have ${fmt(toolP())}.`:S.step>4?tipNow():S.step==0?'Drag anywhere on the screen to walk.':S.step==1?`Stand next to a bottle and hold PULL.`:S.step==2?`The ${cr} is loose. Pick it up with GRAB.`:S.hand.length?'Take your crate to the Sell stall.':near=='bin'?'Press PACK to turn them into a crate.':near=='stack'?'Lift a crate and take it to the Sell stall.':S.step==3?'Take them to Pack (worth 50% more) or straight to Sell.':'Buy your first upgrade from the menu at the top right.');
  document.querySelectorAll('#list .btn[data-c]').forEach(b=>b.classList.toggle('no',(b.dataset.g?S.gems:b.dataset.z?S.seeds:S.coins)<+b.dataset.c));
  if(tab=='goal'&&$('sheet').classList.contains('on'))S.q.forEach((q,i)=>{const e=$('q'+i);if(e){wd(e,clamp(((S.st[q.k]||0)-q.from)/q.n*100,0,100));e.closest('.it').lastElementChild.classList.toggle('no',!qDone(q))}})}
 function checkAch(){for(const k in ACH){const v=S.st[k]||0,o=S.ach[k]||0;let n=o;while(n<ACH[k].s.length&&v>=ACH[k].s[n])n++;if(n>o){S.ach[k]=n;toast(`${ACH[k].n} ${n}`,`Achievement: ${fmt(ACH[k].s[n-1])} ${ACH[k].d}. +${n-o}% coins and ${(n-o)*2} gems.`);S.gems+=(n-o)*2;snd(660,1320,.25)}}
@@ -695,13 +699,13 @@ function nextStep(){const X=Object.keys(TOOLS).find(t=>TOOLS[t].cost&&!own(t)),x
 /* tip kort in beeld: bij een nieuwe stap, en anders eens per anderhalve minuut */
 let tipK='',tipOn=0,tipNext=0;
 function tipNow(){if(S.notip||$('sheet').classList.contains('on')||$('modal').classList.contains('on'))return'';const n=nextStep();if(n[0]!==tipK&&S.pt>tipOn+4&&(S.pt>tipNext-75||['go','tool','sell'].includes(n[0]))){tipK=n[0];tipOn=S.pt+7;tipNext=S.pt+90}else if(S.pt>tipNext){tipK=n[0];tipOn=S.pt+7;tipNext=S.pt+90}return S.pt<tipOn&&n[0]==tipK?`${n[1]}. ${n[2]}`:''}
-const HELP=[['Pull','Stand next to a crop and hold PULL. Tough crops need several pulls, so more strength means fewer pulls.'],['Grab','Loose crops lie on the ground. Tap GRAB to put them in your backpack, or sweep them with the Rake.'],['Pack and sell','Drop your backpack at Pack and turn it into crates. A crate is worth 50% more than loose crops. Carry crates to Sell.'],['Fields','Sell every crop of a field to finish it. Each field gives a boost for good, and bigger fields give more.'],['New worlds',`Sell ${NEED} of the ${AREAS} fields to open the next world. Then walk onto the circle next to Sell, or use the map.`],['Tools','Buy enough upgrades for one tool to unlock the next: Hand, Rake, Fork, Vacuum.'],['Harvest',`From ${WORLDS[HARVEST-1].n} on you can start over for golden seeds. They buy bonuses that stay forever.`]];
+const HELP=[['Pull','Stand next to a bottle and hold PULL. Stubborn bottles need several pulls, so more strength means fewer pulls.'],['Grab','Loose bottles lie on the ground. Tap GRAB to put them in your backpack, or sweep them with the Rake.'],['Pack and sell','Drop your backpack at Pack and turn it into crates. A crate is worth 50% more than loose bottles. Carry crates to Sell.'],['Fields','Sell every bottle of a field to finish it. Each field gives a boost for good, and bigger fields give more.'],['New worlds',`Sell ${NEED} of the ${AREAS} fields to open the next world. Then walk onto the circle next to Sell, or use the map.`],['Tools','Buy enough upgrades for one tool to unlock the next: Hand, Rake, Fork, Vacuum.'],['Harvest',`From ${WORLDS[HARVEST-1].n} on you can start over for golden seeds. They buy bonuses that stay forever.`]];
 const helpView=()=>HELP.map(([a,b],i)=>`<div class="it"><span class="lv">${i+1}</span><div class="wide"><b class="d">${a}</b><small>${b}</small></div></div>`).join('')+'<h3>What unlocks where</h3>'+WORLDS.map((w,i)=>i?`<div class="it"><img src="${cropImg[i]}" alt=""><div class="wide"><b class="d">${w.n}</b><small>${news(i+1).join(', ')}</small></div></div>`:'').join('')+'<button class="btn" data-a="lg:0">Back to goals</button>';
 const upRow=k=>{const u=UPS[k],l=L(k),mx=l>=maxOf(k);if(!can(k))return`<div class="it lk"><span class="lv">?</span><div><b class="d">${u.n}</b><small>Unlocks in ${WORLDS[u.w-1].n}</small></div>${tag('Locked')}</div>`;return`<div class="it"><span class="lv">${l}</span><div><b class="d">${u.n}</b><small>${u.t(l)}</small>${mx||false?'':`<small>Next: ${u.t(l+1)}</small>`}</div>${mx?tag('Max'):btn('u:'+k,price(k))}</div>`};
 /* ---------- Online ranglijst ---------- */
 /* De sleutel hieronder is openbaar bedoeld: hij wijst alleen het project aan. Wie wat mag, staat in de regels van de database. */
 const LB={k:'AIzaSyDIK8eUDIdRe80NNVz-HGuZPRNk5FcJSfg',u:'https://pull-em-up-default-rtdb.europe-west1.firebasedatabase.app/scores',by:'p',rows:null,msg:'',busy:0,sent:'',at:0,tok:'',exp:0};
-const LBK={p:['Crops','crops pulled','pulled'],c:['Coins','coins earned','coins'],h:['Harvests','harvests done','harvest']};
+const LBK={p:['Bottles','bottles pulled','pulled'],c:['Coins','coins earned','coins'],h:['Harvests','harvests done','harvest']};
 let lbMe=null;try{lbMe=JSON.parse(localStorage.getItem('pull-em-up-board'))}catch(e){}
 const lbKeep=()=>{try{lbMe?localStorage.setItem('pull-em-up-board',JSON.stringify(lbMe)):localStorage.removeItem('pull-em-up-board')}catch(e){}};
 const lbOn=()=>!!window.APP,esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -776,7 +780,7 @@ function act(a){const [k,v]=a.split(':');
  if(k=='g'){const G=GEMS[v];if(!G||S.boost[v]||S.relic[v]||S.hats[v])return;if(S.gems<G.c)snd(160,110,.12);else{S.gems-=G.c;if(G.sec)S.boost[v]=G.sec;if(G.relic)S.relic[v]=1;if(G.hat){S.hats[v]=1;S.hat=v}snd(700,1700,.25)}}
  if(k=='z'){const u=PERKS[v],c=u.c(P0(v));if(P0(v)<u.max&&S.seeds>=c){S.seeds-=c;S.perk[v]=P0(v)+1;snd(620,1500,.22)}else snd(160,110,.12)}
  if(k=='q'){const q=S.q[+v];if(q&&qDone(q)){const c=qPay(q);S.lastQ=q.k;S.q.splice(+v,1);earn(c);st('quests');if(S.pt-S.gemQ>=300){S.gemQ=S.pt;S.gems++;toast('Gem','For your mission. You can earn one this way every 5 minutes.')}checkAch();snd(500,1300,.25)}}
- if(k=='p'){if(!canHarvest())return;const z=seedsFor(S.run);return ask('New harvest?',`You get ${z} golden ${z>1?'seeds':'seed'}. Coins, upgrades, tools, robots and worlds start over. Every field is full again, with crops that are 50% tougher and worth 30% more. You keep your seeds, gems, bonuses and achievements. You also get 10 gems.`,'Harvest',()=>go(0,()=>{st('harvest');const o={pres:S.pres+1,seeds:S.seeds+z,gems:S.gems+10,boost:S.boost,relic:S.relic,hats:S.hats,hat:S.hat,pt:S.pt,adN:S.adN,gemQ:S.gemQ,day:S.day,gift:1,perk:S.perk,ach:S.ach,st:S.st,mute:S.mute,nomus:S.nomus,off:S.off,noads:S.noads,notip:S.notip,eco:S.eco,step:5};S=Object.assign(fresh(),o);if(P0('start'))S.coins=300*Math.pow(4,P0('start')-1);['hark','riek','zuig'].slice(0,P0('tuig')).forEach(t=>S.own[t]=1);Object.keys(BOTS).slice(0,P0('robo')).forEach(b=>S.r[b]=1);bots.forEach(b=>scene.remove(b.g));bots=[];addBots()}),1)}
+ if(k=='p'){if(!canHarvest())return;const z=seedsFor(S.run);return ask('New harvest?',`You get ${z} golden ${z>1?'seeds':'seed'}. Coins, upgrades, tools, robots and worlds start over. Every field is full again, with bottles that are 50% tougher and worth 30% more. You keep your seeds, gems, bonuses and achievements. You also get 10 gems.`,'Harvest',()=>go(0,()=>{st('harvest');const o={pres:S.pres+1,seeds:S.seeds+z,gems:S.gems+10,boost:S.boost,relic:S.relic,hats:S.hats,hat:S.hat,pt:S.pt,adN:S.adN,gemQ:S.gemQ,day:S.day,gift:1,perk:S.perk,ach:S.ach,st:S.st,mute:S.mute,nomus:S.nomus,off:S.off,noads:S.noads,notip:S.notip,eco:S.eco,step:5};S=Object.assign(fresh(),o);if(P0('start'))S.coins=300*Math.pow(4,P0('start')-1);['hark','riek','zuig'].slice(0,P0('tuig')).forEach(t=>S.own[t]=1);Object.keys(BOTS).slice(0,P0('robo')).forEach(b=>S.r[b]=1);bots.forEach(b=>scene.remove(b.g));bots=[];addBots()}),1)}
  if(k=='e'){S.eco=S.eco?0:1;eco()}
  if(k=='r')return ask('Erase everything?','This removes everything, including your seeds, gems, bonuses and achievements. You cannot undo this.','Erase',()=>go(0,()=>{const o={mute:S.mute,nomus:S.nomus,off:S.off,noads:S.noads,notip:S.notip,eco:S.eco};S=Object.assign(fresh(),o);bots.forEach(b=>scene.remove(b.g));bots=[]}),1);
  list();save()}
@@ -790,14 +794,14 @@ $('xp').onclick=()=>{if(importCode($('code').value)){$('xfer').classList.remove(
 $('xs').onclick=()=>$('xfer').classList.remove('on');
 
 /* ---------- Nepreclames: verzonnen merken, puur voor de grap, altijd meteen weg te klikken ---------- */
-const adCar=(x,y,s=1,r=0,f='')=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M-4 -30q-14-22-20-26 14 2 22 20 0-22 2-34 6 14 6 34 8-18 20-20-6 6-18 26z" fill="#4cb83c"/><path d="M-24-20q0-14 25-14t25 14q0 32-25 62-25-30-25-62z" fill="#ff7f1f"/><path d="M-14-8h14M2 8h12M-8 20h10" stroke="#d95d0c" stroke-width="3" stroke-linecap="round"/>${f}</g>`;
+const adCar=(x,y,s=1,r=0,f='')=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M-7-58h14v24q0 6 8 12 9 7 9 18v38q0 8-8 8h-32q-8 0-8-8V-4q0-11 9-18 8-6 8-12z" fill="#1f8a4c"/><path d="M-9-62h18v16h-18z" fill="#c81f45"/><path d="M-24-22h48v26h-48z" fill="none"/><path d="M-24 12h48v20h-48z" fill="#fff1d2"/><path d="M-24 28h48v4h-48z" fill="#b01f3f"/>${f}</g>`;
 const adEyes=(y=-12,m='M-7 4q8 8 16 0')=>`<circle cx="-7" cy="${y}" r="6" fill="#fff"/><circle cx="9" cy="${y}" r="6" fill="#fff"/><circle cx="-6" cy="${y+1}" r="3" fill="#2b1a3d"/><circle cx="8" cy="${y+1}" r="3" fill="#2b1a3d"/><path d="${m}" fill="none" stroke="#2b1a3d" stroke-width="3" stroke-linecap="round"/>`;
 const adBox=(x,y,w,h,c,r=6)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`,adT=(t,x,y,s=16,c='#2b1a3d')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${c}" text-anchor="middle" font-family="Lilita One,sans-serif">${t}</text>`,adC=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
 const ADS=[
- ['Carrot+ Premium','The same carrot, but with a monthly fee.','Subscribe','Your subscription cancelled itself. It felt bad for you.','#ffd84a',adCar(105,95,1.3,0,adEyes())+adT('+',165,60,60,'#ff5a36')],
- ['Only 1% can pull this','Level 1 farmer against a level 999 carrot.','I am the 1%','You are not. It is a drawing of a carrot.','#8bd8f7',adCar(105,85,1.7,0,adEyes(-12,'M-8 8h17'))+adT('LV 999',105,165,20,'#c2281a')],
- ['Learn Carrotese in 3 days','"Crunch" means hello. Probably.','Crunch','Well said. You just ordered a sofa.','#c8f0b0',adCar(60,105,.9,-8,adEyes())+adCar(150,105,.9,8,adEyes(-12,'M-5 6a6 6 0 1 0 12 0a6 6 0 1 0-12 0'))+adBox(70,14,80,30,'#fff',14)+adT('crunch?',110,35,16)],
- ['Bunny Bank','Your carrots are completely safe with us.','Open account','Balance: 0 carrots. Burp.','#ffc6e5',adBox(83,14,14,56,'#fff',8)+adBox(113,14,14,56,'#fff',8)+adC(105,95,38,'#fff')+`<g transform="translate(104 98)">${adEyes(-8,'M-7 8q8 6 16 0')}</g>`+adBox(99,112,6,11,'#f3f3f3',1)+adBox(106,112,6,11,'#f3f3f3',1)+adCar(165,130,.6,40)],
+ ['Wine+ Premium','The same wine, but with a monthly fee.','Subscribe','Your subscription cancelled itself. It felt bad for you.','#ffd84a',adCar(105,95,1.3,0,adEyes())+adT('+',165,60,60,'#ff5a36')],
+ ['Only 1% can pull this','Level 1 farmer against a level 999 bottle.','I am the 1%','You are not. It is a drawing of a bottle.','#8bd8f7',adCar(105,85,1.7,0,adEyes(-12,'M-8 8h17'))+adT('LV 999',105,165,20,'#c2281a')],
+ ['Learn to talk wine in 3 days','"Fruity" means hello. Probably.','Fruity','Well said. You just ordered a sofa.','#c8f0b0',adCar(60,105,.9,-8,adEyes())+adCar(150,105,.9,8,adEyes(-12,'M-5 6a6 6 0 1 0 12 0a6 6 0 1 0-12 0'))+adBox(70,14,80,30,'#fff',14)+adT('fruity?',110,35,16)],
+ ['Bunny Bank','Your bottles are completely safe with us.','Open account','Balance: 0 bottles. Burp.','#ffc6e5',adBox(83,14,14,56,'#fff',8)+adBox(113,14,14,56,'#fff',8)+adC(105,95,38,'#fff')+`<g transform="translate(104 98)">${adEyes(-8,'M-7 8q8 6 16 0')}</g>`+adBox(99,112,6,11,'#f3f3f3',1)+adBox(106,112,6,11,'#f3f3f3',1)+adCar(165,130,.6,40)],
  ['Invisible Backpack','Holds everything you own. We lost ours.','Buy it','Delivered! It is right there. Somewhere.','#e9d8ff',`<rect x="65" y="45" width="80" height="95" rx="22" fill="none" stroke="#7d6bff" stroke-width="5" stroke-dasharray="10 9"/><path d="M85 45v-8a20 20 0 0 1 40 0v8" fill="none" stroke="#7d6bff" stroke-width="5" stroke-dasharray="10 9"/>`+adT('?',105,112,52,'#7d6bff')],
  ['Dirt 2.0','Now 30% dirtier. Your old dirt is laughing at you.','Upgrade my dirt','Installing dirt. Do not switch off your garden.','#a6e07a','<path d="M25 145q20-85 80-85t80 85z" fill="#7a4a2a"/><path d="M55 145q14-52 50-52t50 52z" fill="#5f371d"/>'+adC(80,100,6,'#a8743f')+adC(132,112,8,'#a8743f')+adT('2.0',105,135,28,'#ffe08a')],
  ['Moon Holidays','No air, no crowds, no refunds.','Book now','You are checked in. Please do not open the window.','#2b2458',adC(105,90,55,'#d6d7e6')+adC(85,75,10,'#b4b5c9')+adC(128,105,14,'#b4b5c9')+adC(100,120,7,'#b4b5c9')+'<path d="M95 45v-30l28 9-28 9" fill="#ff5a36" stroke="#fff" stroke-width="2"/>'+adC(30,30,2,'#fff')+adC(180,50,2,'#fff')+adC(170,140,2,'#fff')],
@@ -811,7 +815,7 @@ const ADS=[
  ['Become a Giant','One weird trick: stand closer.','Show me','Congratulations. You are now enormous to an ant.','#8bd450',adBox(70,20,70,125,'#3f74d0',14)+adC(105,40,20,'#f4b183')+adC(98,38,3,'#2b1a3d')+adC(112,38,3,'#2b1a3d')+adBox(30,132,10,14,'#7a4a2a',2)+adBox(170,128,12,18,'#7a4a2a',2)+'<path d="M97 47q8 6 16 0" stroke="#2b1a3d" stroke-width="3" fill="none"/>'],
  ['Used Crate, One Owner','Smells like adventure. And a bit like onion.','Smell it','You smelled a picture. People are watching.','#d9c3a0',adBox(50,60,110,78,'#d99a52',4)+adBox(44,62,122,14,'#b9793f',3)+adBox(44,120,122,14,'#b9793f',3)+adBox(62,60,12,78,'#a3672f',2)+adBox(136,60,12,78,'#a3672f',2)+'<path d="M80 45q-8-12 0-22M105 45q-8-12 0-22M130 45q-8-12 0-22" stroke="#7a9a3a" stroke-width="5" fill="none"/>'],
  ['Real Cloud Storage','We keep your photos in an actual cloud.','Upload','It is raining. Those were your holiday photos.','#7cc8f5',adC(75,80,28,'#fff')+adC(110,65,36,'#fff')+adC(145,82,26,'#fff')+adBox(60,80,100,28,'#fff',14)+adBox(70,120,18,14,'#ffd84a',2)+adBox(103,132,18,14,'#ff7ab8',2)+adBox(135,120,18,14,'#8bd450',2)],
- ['AI Carrot','It is just a carrot. We wrote AI on it.','Ask it something','"As a carrot, I cannot help you with that."','#2b1a3d',adC(105,88,66,'#3b2a5a')+adCar(105,85,1.35,0,adT('AI',1,4,22,'#fff'))],
+ ['AI Wine','It is just a bottle. We wrote AI on it.','Ask it something','"As a bottle, I cannot help you with that."','#2b1a3d',adC(105,88,66,'#3b2a5a')+adCar(105,85,1.35,0,adT('AI',1,4,22,'#fff'))],
  ['Volcano Spa','Warm stones. Very, very warm.','Relax','You are now medium rare.','#ff9a4a','<path d="M20 145L80 50h50l60 95z" fill="#4a3842"/><path d="M80 50h50l-10 22-14-8-12 16z" fill="#ff5a1f"/>'+adC(92,28,9,'#d8d8e0')+adC(112,18,12,'#d8d8e0')+adBox(75,120,60,14,'#8bd8f7',7)+adC(105,114,9,'#f4b183')],
  ['Hat Insurance','Hats fly away. Be ready.','Insure my hat','Too late. Look up.','#8bd8f7','<g transform="rotate(-18 105 80)"><ellipse cx="105" cy="92" rx="62" ry="13" fill="#e8c05a"/><path d="M72 90q0-46 33-46t33 46z" fill="#f3cf72"/><path d="M72 88q33 10 66 0v-10q-33 8-66 0z" fill="#ff5a36"/></g><path d="M25 125h45M15 140h70M140 130h50" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'],
  ['You are farmer 1,000,000!','Claim your prize before it is gone.','Claim','Your prize is this sentence. Enjoy it.','#ff3f7f',adBox(58,70,94,72,'#ffd84a',6)+adBox(50,56,110,24,'#ffe88a',5)+adBox(97,56,16,86,'#ff5a36',0)+'<path d="M105 56q-30-34-34-12 0 12 34 12 34 0 34-12-4-22-34 12z" fill="#ff5a36"/>'],
