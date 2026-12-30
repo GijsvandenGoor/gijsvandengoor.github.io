@@ -7,7 +7,7 @@
 <meta property="og:title" content="Pull 'Em Up"><meta property="og:description" content="Start with one carrot per pull and end with an army of robots on the moon."><meta property="og:type" content="website"><meta property="og:url" content="https://gijsvandengoor.github.io/"><meta property="og:image" content="https://gijsvandengoor.github.io/icon-512.png">
 <script>
 /* App-laag: installeren, opslag vasthouden en automatische updates. Bonus: startmunten voor testers, op 0 zetten als de test klaar is. */
-window.APP={v:'10.0.0',bonus:1000,prompt:null,
+window.APP={v:'10.1.0',bonus:1000,prompt:null,
  apk:/TrekApp/.test(navigator.userAgent),
  ios:/iphone|ipad|ipod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/mac/i.test(navigator.platform),
  get app(){return this.apk||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true},
@@ -224,8 +224,8 @@ const UPS={
  rsnel:{w:3,n:'Robot motor',base:2500,g:2.3,max:12,bot:1,t:l=>`${100+l*12}% speed`},
  rbak:{w:4,n:'Cargo bed',base:2000,g:2.2,max:12,pm:1,bot:1,t:l=>`+${l*6} items, ${1+Math.floor(l/3)} crate${l>2?'s':''} per trip`}};
 /* Gereedschap speel je op volgorde vrij: eerst genoeg upgrades op het vorige */
-const TOOLS={hand:{n:'Hand'},hark:{n:'Rake',d:'Walk and comb a whole strip loose. Sweeps it all to Pack, no backpack needed',cost:800,after:'hand',lv:12,w:1},riek:{n:'Fork',d:'Pulls up a whole patch at once',cost:8000,after:'hark',lv:8,w:2},zuig:{n:'Vacuum',d:'Pulls everything around you and shoots it straight to Pack. No backpack, no walking back',cost:150e3,after:'riek',lv:10,w:4},rest:{n:'Farmer'}};
-const rakeN=(l=L('hdiep'))=>4+l+Math.floor(l*l/6),rakeP=()=>power(L('kracht'));
+const TOOLS={hand:{n:'Hand'},hark:{n:'Rake',d:'The fastest way to pull: walk and comb a whole strip loose. Your robots pick it up, or you do with GRAB',cost:800,after:'hand',lv:12,w:1},riek:{n:'Fork',d:'Pulls up a whole patch at once',cost:8000,after:'hark',lv:8,w:2},zuig:{n:'Vacuum',d:'Pulls everything around you and shoots it straight to Pack. No backpack, no walking back',cost:150e3,after:'riek',lv:10,w:4},rest:{n:'Farmer'}};
+const rakeN=(l=L('hdiep'))=>6+l+Math.floor(l*l/6),rakeP=()=>power(L('kracht'));
 const own=t=>t=='rest'||t=='hand'||!!S.own[t],tlv=t=>Object.keys(UPS).reduce((n,k)=>n+(UPS[k].tool==t?L(k):0),0),ready=t=>S.open>=TOOLS[t].w&&own(TOOLS[t].after)&&tlv(TOOLS[t].after)>=TOOLS[t].lv;
 /* Volgorde van goedkoop naar duur: oprapen, inpakken, verkopen, zuigen, plukken, boren */
 const BOTS={
@@ -257,7 +257,7 @@ const ACH={
  ads:{n:'Ad Victim',d:'fake ads clicked',s:[1,10,40]},
  areas:{n:'Landowner',d:'fields sold',s:[1,9,30,100,300]},
  worlds:{n:'Clean Sweep',d:'worlds emptied',s:[1,3,6,15,40]},
- raked:{n:'Rake Master',d:'crops raked into the bin',s:[50,500,5e3,25e3]},
+ raked:{n:'Rake Master',d:'crops raked loose',s:[50,500,5e3,25e3]},
  sucked:{n:'Vacuum Pro',d:'crops vacuumed',s:[100,2e3,2e4,1e5]},
  walk:{n:'Wanderer',d:'metres walked',s:[500,5e3,25e3,1e5]},
  quests:{n:'Hard Worker',d:'missions done',s:[3,15,50,150,500]},
@@ -840,16 +840,15 @@ function step(dt){
   if(cd<=0||(tap&&cd<T0*.5)){cd=T0;anim=1;snd(150+rnd(0,30),90,.07);let got=0;const z0=loose.length;mine=1;for(const c of tg)if(tug(c,toolP()))got++;mine=0;if(sucking)for(let i=z0;i<loose.length;i++)loose[i].rk=1;if(tg[0]?.king&&!got){const q=1-tg[0].hp/tg[0].max;snd(60+q*70,40,.16,'sine',.22);shake=calm?0:Math.max(shake,q*.12)}if(got){comboUp(got);if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}if(S.step<2)S.step=2}}}
  tap=false;anim=Math.max(0,anim-dt*5);
  if(face!==null){let d=face-me.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));me.rotation.y+=d*Math.min(1,dt*14)}
- /* de hark kamt al lopend een hele strook los en veegt alles meteen mee: geen rugzak nodig */
- rkCd=Math.max(0,rkCd-dt);if(raking&&rkCd<=0&&!quiet){rkCd=.26;const sx=Math.sin(me.rotation.y),sz=Math.cos(me.rotation.y),w=rake(L('hark')),q=[];for(const c of crops)if(c.up&&!c.king&&Math.abs(c.x-p.x)<4&&Math.abs(c.z-p.z)<4){const dx=c.x-p.x,dz=c.z-p.z,al=dx*sx+dz*sz;if(al>.1&&al<2.1&&Math.abs(dx*sz-dz*sx)<w)q.push([c.hp<c.max?al-3:al,c])}if(q.length){q.sort((a,b)=>a[0]-b[0]);let g=0;const n0=loose.length;mine=1;for(const [,c] of q.slice(0,rakeN()))if(tug(c,rakeP()))g++;mine=0;for(let i=n0;i<loose.length;i++)loose[i].rk=1;snd(130+rnd(0,40),80,.06,'sawtooth',.04);if(g){comboUp(g);if(S.step<2)S.step=2}}}
+ /* de hark kamt al lopend een hele strook los en laat alles liggen: rapen doen de robots, of jij met PAK */
+ rkCd=Math.max(0,rkCd-dt);if(raking&&rkCd<=0&&!quiet){rkCd=.26;const sx=Math.sin(me.rotation.y),sz=Math.cos(me.rotation.y),w=rake(L('hark')),q=[];for(const c of crops)if(c.up&&!c.king&&Math.abs(c.x-p.x)<4&&Math.abs(c.z-p.z)<4){const dx=c.x-p.x,dz=c.z-p.z,al=dx*sx+dz*sz;if(al>.1&&al<2.1&&Math.abs(dx*sz-dz*sx)<w)q.push([c.hp<c.max?al-3:al,c])}if(q.length){q.sort((a,b)=>a[0]-b[0]);let g=0;const n0=loose.length;mine=1;for(const [,c] of q.slice(0,rakeN()))if(tug(c,rakeP()))g++;mine=0;if(g)st('raked',g);snd(130+rnd(0,40),80,.06,'sawtooth',.04);if(g){comboUp(g);if(S.step<2)S.step=2}}}
  /* wat los ligt: stuiteren, harken, in de pakbak */
  const fx=Math.sin(me.rotation.y),fz=Math.cos(me.rotation.y),rw=rake(L('hark')),rd=1.6+L('hdiep')*.3,sr=sucR(L('zber'));let mag=on('magneet'),swept=0,room0=cap(L('tas'))-S.bag.n;sucB=Math.min(sucking?sucB+sucN(L('zkr'))*dt:0,20);
  for(const l of loose){if(l.t<1){l.t=Math.min(1,l.t+dt*1.9);l.x+=l.vx*dt*(1-l.t)*2;l.z+=l.vz*dt*(1-l.t)*2;layL(l)}
   out(l);
   if(mag&&room0>0&&l.t>.4&&Math.abs(l.x-p.x)<3&&dist(l,p)<3){room0--;l.gone=1;put(S.bag,l.v,l.a);if(Math.random()<.3)fly((l.gold?goldGeo:cropGeo)[S.world],[l.x,.4,l.z],me,.5);if(S.step<3)S.step=3;continue}
   if(sucking&&l.t>(l.rk?.1:.4)&&Math.abs(l.x-p.x)<sr+1.2){const d=dist(l,p);if(d<(l.rk?sr+1.2:sr)&&sucB>=1){/* alles binnen bereik schiet in een boog rechtstreeks naar Pack: geen rugzak, niet lopen */sucB--;l.gone=1;st('sucked');swept++;put(Q.bin,l.v,l.a);if(swept<6){fly((l.gold?goldGeo:cropGeo)[S.world],[l.x,.4,l.z],{x:BIN.x,y:.5,z:BIN.z},.62);if(Math.random()<.25)pling(5+Math.random()*5|0,0,.03)}if(S.step<4)S.step=4;continue}}
-  if(raking&&moving&&l.t>(l.rk?.12:.4)){const dx=l.x-p.x,dz=l.z-p.z,al=dx*fx+dz*fz,pe=dx*fz-dz*fx;if(al>(l.rk?-3.2:1.2-rd)&&al<1.5+l.j*.7&&Math.abs(pe)<(l.rk?rw+1.6:rw)){const q=clamp(pe,-rw,rw)*(1-dt*.8);let h=1.5+l.j*.7;if(al<h-.5)h=Math.min(h,al+dt*16);l.x=p.x+fx*h+fz*q;l.z=p.z+fz*h-fx*q;ring0(l,MID.R-1.1);l.rot+=dt*9;layL(l);swept++}}
-  if(Math.abs(l.x-BIN.x)<1.7&&Math.abs(l.z-BIN.z)<1.5&&l.t>.4){l.gone=1;binIn(l);if(raking)st('raked');if(S.step<4)S.step=3}}
+  if(Math.abs(l.x-BIN.x)<1.7&&Math.abs(l.z-BIN.z)<1.5&&l.t>.4){l.gone=1;binIn(l);if(S.step<4)S.step=3}}
  if(swept&&Math.random()<dt*7)snd(110+rnd(0,60),70,.06,'sawtooth',.03);
  /* PAK: oprapen, inpakken of kist tillen */
  gcd-=dt;const nb=dist(BIN,p)<2.5,ns=dist(STACK,p)<2;near=nb&&Q.bin.n&&!S.bag.n?'bin':ns&&Q.crates.length&&S.hand.length<carry()?'stack':'';
@@ -959,7 +958,7 @@ function nextStep(){const X=Object.keys(TOOLS).find(t=>TOOLS[t].cost&&!own(t)),x
 /* tip kort in beeld: bij een nieuwe stap, en anders eens per anderhalve minuut */
 let tipK='',tipOn=0,tipNext=0;
 function tipNow(){if(S.notip||$('sheet').classList.contains('on')||$('modal').classList.contains('on'))return'';const n=nextStep();if(['tool','bot','up','lv'].includes(n[0]))return'';if(n[0]!==tipK&&S.pt>tipOn+4&&(S.pt>tipNext-75||['go','tool','sell'].includes(n[0]))){tipK=n[0];tipOn=S.pt+7;tipNext=S.pt+90}else if(S.pt>tipNext){tipK=n[0];tipOn=S.pt+7;tipNext=S.pt+90}return S.pt<tipOn&&n[0]==tipK?`${n[1]}. ${n[2]}`:''}
-const HELP=[['Pull','Stand next to a crop and hold PULL. Tough crops need several pulls, so more strength means fewer pulls.'],['Grab','Holding PULL also picks up loose crops next to you. Use GRAB to only pick up, or to take crates, or sweep them with the Rake.'],['Pack and sell','Drop your backpack at Pack and turn it into crates. A crate is worth 50% more than loose crops. Carry crates to Sell.'],['Fields','Sell every crop of a field to finish it. Each field gives a boost for good, and bigger fields give more.'],['New worlds',`Sell ${NEED} of the ${AREAS} fields to open the next world. Then walk onto the circle next to Sell, or use the map.`],['Tools','Buy enough upgrades for one tool to unlock the next: Hand, Rake, Fork, Vacuum.'],['Harvest',`From ${WORLDS[HARVEST-1].n} on you can start over for golden seeds. They buy bonuses that stay forever.`]];
+const HELP=[['Pull','Stand next to a crop and hold PULL. Tough crops need several pulls, so more strength means fewer pulls.'],['Grab','Holding PULL also picks up loose crops next to you. Use GRAB to only pick up, or to take crates.'],['Pack and sell','Drop your backpack at Pack and turn it into crates. A crate is worth 50% more than loose crops. Carry crates to Sell.'],['Fields','Sell every crop of a field to finish it. Each field gives a boost for good, and bigger fields give more.'],['New worlds',`Sell ${NEED} of the ${AREAS} fields to open the next world. Then walk onto the circle next to Sell, or use the map.`],['Tools','Buy enough upgrades for one tool to unlock the next: Hand, Rake, Fork, Vacuum.'],['Harvest',`From ${WORLDS[HARVEST-1].n} on you can start over for golden seeds. They buy bonuses that stay forever.`]];
 const helpView=()=>HELP.map(([a,b],i)=>`<div class="it"><span class="lv">${i+1}</span><div class="wide"><b class="d">${a}</b><small>${b}</small></div></div>`).join('')+'<h3>What unlocks where</h3>'+WORLDS.map((w,i)=>i?`<div class="it"><img src="${cropImg[i]}" alt=""><div class="wide"><b class="d">${w.n}</b><small>${news(i+1).join(', ')}</small></div></div>`:'').join('')+'<button class="btn" data-a="pg:more">‹ Extra</button>';
 /* ---------- Online ranglijst ---------- */
 /* De sleutel hieronder is openbaar bedoeld: hij wijst alleen het project aan. Wie wat mag, staat in de regels van de database. */
