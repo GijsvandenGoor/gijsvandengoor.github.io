@@ -7,7 +7,7 @@
 <meta property="og:title" content="Pull 'Em Up"><meta property="og:description" content="Start with one carrot per pull and end with an army of robots on the moon."><meta property="og:type" content="website"><meta property="og:url" content="https://gijsvandengoor.github.io/"><meta property="og:image" content="https://gijsvandengoor.github.io/icon-512.png">
 <script>
 /* App-laag: installeren, opslag vasthouden en automatische updates. Bonus: startmunten voor testers, op 0 zetten als de test klaar is. */
-window.APP={v:'11.0.0',bonus:1000,prompt:null,
+window.APP={v:'12.0.0',bonus:1000,prompt:null,
  apk:/TrekApp/.test(navigator.userAgent),
  ios:/iphone|ipad|ipod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/mac/i.test(navigator.platform),
  get app(){return this.apk||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true},
@@ -177,15 +177,17 @@ if(!T)$('fadet').textContent='Loading failed. Refresh the page.';
 /* ---------- Balans: hier stel je het spel bij ---------- */
 const WORLDS=[
  {n:'Veggie Garden',crop:'Carrot',many:'carrots',hp:2,val:1,sky:'#a9d6ee',sea:'#3f9cc4',ground:'#7ea94c',side:'#8a6240',soil:'#6e4a30'},
- {n:'Tropical Beach',crop:'Carrot',many:'carrots',hp:110,val:4,sky:'#ffd9a0',sea:'#2bb5b8',ground:'#ecd7a4',side:'#cfae74',soil:'#bb9258'},
- {n:'Snow Village',crop:'Carrot',many:'carrots',hp:850,val:14,sky:'#bfe0ff',sea:'#5a93d6',ground:'#eef4fa',side:'#a9c4dc',soil:'#a3b6c6'},
- {n:'Candy Land',crop:'Carrot',many:'carrots',hp:5600,val:45,sky:'#ffc6e5',sea:'#9a5be0',ground:'#f2a3c6',side:'#7b4326',soil:'#6b3a22'},
- {n:'Volcano',crop:'Carrot',many:'carrots',hp:66000,val:140,sky:'#5a2436',sea:'#ff6a1a',ground:'#5d4b50',side:'#33262b',soil:'#3a2a2c'},
- {n:'Moon Base',crop:'Carrot',many:'carrots',hp:330000,val:420,sky:'#14123a',sea:'#14123a',ground:'#c3c4d6',side:'#85869e',soil:'#8d8ea6'}];
+ {n:'Tropical Beach',crop:'Carrot',many:'carrots',hp:90,val:4,sky:'#ffd9a0',sea:'#2bb5b8',ground:'#ecd7a4',side:'#cfae74',soil:'#bb9258'},
+ {n:'Snow Village',crop:'Carrot',many:'carrots',hp:3300,val:12,sky:'#bfe0ff',sea:'#5a93d6',ground:'#eef4fa',side:'#a9c4dc',soil:'#a3b6c6'},
+ {n:'Candy Land',crop:'Carrot',many:'carrots',hp:30000,val:33,sky:'#ffc6e5',sea:'#9a5be0',ground:'#f2a3c6',side:'#7b4326',soil:'#6b3a22'},
+ {n:'Volcano',crop:'Carrot',many:'carrots',hp:600000,val:105,sky:'#5a2436',sea:'#ff6a1a',ground:'#5d4b50',side:'#33262b',soil:'#3a2a2c'},
+ {n:'Moon Base',crop:'Carrot',many:'carrots',hp:6500000,val:330,sky:'#14123a',sea:'#14123a',ground:'#c3c4d6',side:'#85869e',soil:'#8d8ea6'}];
 const REUS=[4,9,18,32,55,90]; /* kracht nodig voor de reus, per wereld */
 /* Negen velden per wereld, van klein (0) naar groot (8). RAD = gewicht bij het verdelen van het eiland, CNT = aantal gewassen, GEN = blijvende boost in procenten */
-const RAD=[3.4,4.2,5,5.6,6.2,6.8,7.6,8.4,9.4],GEN=[1,1.5,2,2.5,3,3.5,4,5,6],CNT5=RAD.map(r=>Math.round(r*r*Math.PI/.165)),CNT6=[420,520,650,780,920,1080,1250,1480,1800],CNT7=[490,610,770,920,1090,1270,1480,1750,2120],CNT=[880,1100,1390,1660,1960,2290,2660,3150,3820],AREAS=9,OFF=CNT.map((_,i)=>CNT.slice(0,i).reduce((a,b)=>a+b,0)),KI=CNT.reduce((a,b)=>a+b,0),NEED=6,CRATE=1.5,BONUS=.5;
-const LAY=[[[17.2, 12.7], [7.1, 12.1], [18.3, 4], [2.1, 19.9], [-6.8, -17.2], [15.4, -6], [7, -16.2], [-16.3, -6.2], [-12.4, 11.8]],
+const RAD=[3.4,4.2,5,5.6,6.2,6.8,7.6,8.4,9.4],GEN=[1,1.5,2,2.5,3,3.5,4,5,6],CNT5=RAD.map(r=>Math.round(r*r*Math.PI/.165)),CNT6=[420,520,650,780,920,1080,1250,1480,1800],CNT7=[490,610,770,920,1090,1270,1480,1750,2120],CNT8=[880,1100,1390,1660,1960,2290,2660,3150,3820],AREAS=9,NEED=6,
+ /* aantal wortels per wereld: hoe sterker je bent, hoe groter het eiland. De straal volgt, zodat de dichtheid gelijk blijft */
+ NW=[10000,23000,32000,43000,53000,65000],CNTW=NW.map(n=>CNT7.map(c=>Math.round(c*n/10500))),KIW=CNTW.map(q=>q.reduce((a,b)=>a+b,0)),SIZE=KIW.map(n=>1.7+Math.sqrt(n/(5.72*Math.PI)+8.7*8.7)),CRATE=1.5,BONUS=.5;
+const LAY0=[[[17.2, 12.7], [7.1, 12.1], [18.3, 4], [2.1, 19.9], [-6.8, -17.2], [15.4, -6], [7, -16.2], [-16.3, -6.2], [-12.4, 11.8]],
  [[-8.5, 15.7], [5.7, -18.5], [-1.1, 19.9], [-18, -3.8], [18.3, 1], [14.3, -11.2], [-15.4, 8.2], [10.9, 13], [-7.6, -14.9]],
  [[6.5, 20], [18.8, -3.8], [5.9, 10], [-5.4, 19.1], [-0.6, -19.2], [17.4, 8.9], [12, -12.6], [-15.3, 7.7], [-13.7, -9.7]],
  [[0.5, -21.8], [12.2, 0.7], [17.8, 8.2], [-5.3, 17.6], [18.1, -7.9], [5.3, -14.3], [7.2, 16.1], [-13, -12.4], [-15.9, 6.4]],
@@ -198,8 +200,10 @@ const LAY=[[[17.2, 12.7], [7.1, 12.1], [18.3, 4], [2.1, 19.9], [-6.8, -17.2], [1
  [5.32, 4.36, 3.82, 6.49, 5.41, 4.78, 6.53, 9.76, 10.12],
  [6.35, 4.21, 6.24, 6.56, 5.73, 7.8, 9.01, 8.57, 9.86]];
 /* middelpunt van het eiland: de verkoopplek */
-const GROOT=34.5/27;for(const w of LAY)for(const q of w){q[0]*=GROOT;q[1]*=GROOT}for(const w of WT)w.forEach((v,i)=>w[i]=v*GROOT);
-const MID={x:-.6,z:-3.2,R:34.5},LX=(w,a)=>LAY[w][a][0]+MID.x,LZ=(w,a)=>LAY[w][a][1]+MID.z;
+const LAY=LAY0.map((w,i)=>w.map(q=>q.map(v=>v*SIZE[i]/27)));WT.forEach((w,k)=>w.forEach((v,i)=>w[i]=v*SIZE[k]/27));
+/* instellingen van de wereld waar je nu bent */
+let CNT=CNTW[0],KI=KIW[0],OFF=[];const setW=w=>{CNT=CNTW[w];KI=KIW[w];OFF=CNT.map((_,i)=>CNT.slice(0,i).reduce((a,b)=>a+b,0));MID.R=SIZE[w]};
+const MID={x:-.6,z:-3.2,R:27},LX=(w,a)=>LAY[w][a][0]+MID.x,LZ=(w,a)=>LAY[w][a][1]+MID.z;
 /* tool = bij welk gereedschap de upgrade hoort */
 const UPS={
  kracht:{tool:'hand',n:'Hand strength',base:9,g:1.45,max:99,t:l=>`${fmt(power(l))} strength per pull`},
@@ -211,7 +215,7 @@ const UPS={
  hsnel:{tool:'hark',n:'Swift raking',base:40,g:2.1,max:8,t:l=>`${115+l*8}% walking speed while raking`},
  rkr:{tool:'riek',n:'Fork strength',base:900,g:1.45,max:99,t:l=>`${fmt(forkP(l))} strength per pull`},
  riek:{tool:'riek',n:'Big fork',base:2500,g:3,max:8,pm:1,t:l=>`Pulls everything within ${dec(rad(l))} metres`},
- rieks:{tool:'riek',n:'Fork speed',base:900,g:2.2,max:15,t:l=>`${dec(1/forkT(l))} pulls per second`},
+ rieks:{tool:'riek',n:'Fork speed',base:900,g:2.2,max:15,t:l=>`${(1/forkT(l)).toFixed(2)} pulls per second`},
  zber:{tool:'zuig',n:'Vacuum range',base:40e3,g:2.8,max:8,t:l=>`Sucks within ${dec(sucR(l))} metres`},
  zkr:{tool:'zuig',n:'Suction',base:30e3,g:2.3,max:12,t:l=>`${sucN(l)} items per second`},
  tbr:{tool:'trac',n:'Wide plow',base:500e3,g:2.5,max:8,t:l=>`Plows ${dec(tracW(l)*2)} meters wide`},
@@ -225,21 +229,23 @@ const UPS={
  kist:{w:2,tool:'rest',n:'Bigger crates',base:200,g:2.7,max:8,t:l=>`${boxN(l)} items per crate`},
  loop:{tool:'rest',n:'Boots',base:100,g:2.4,max:12,t:l=>`${Math.round(walk(l)/walk(0)*100)}% speed`},
  geluk:{w:3,tool:'rest',n:'Luck',base:200,g:2.4,max:15,t:l=>`${dec(2+l*.6+P0('goud')+(S.relic.klaver?1.5:0))}% chance of gold (8× value)`},
- rkracht:{w:5,n:'Robot strength',base:15e3,g:1.55,max:99,pm:1,bot:1,t:l=>`×${fmt(Math.pow(1.18,l))} pull strength`},
+ rkracht:{w:2,n:'Robot strength',base:3e3,g:1.9,max:20,bot:1,t:l=>`Pulls with ${100+l*10}% of your own strength`},
  rsnel:{w:3,n:'Robot motor',base:2500,g:2.3,max:12,bot:1,t:l=>`${100+l*12}% speed`},
- rbak:{w:4,n:'Cargo bed',base:2000,g:2.2,max:12,pm:1,bot:1,t:l=>`+${l*6} items, ${1+Math.floor(l/3)} crate${l>2?'s':''} per trip`}};
+ rbak:{w:4,n:'Cargo bed',base:4000,g:2.2,max:12,bot:1,t:l=>`+${l*25}% load, ${1+Math.floor(l/3)} crate${l>2?'s':''} per trip`},
+ rwijd:{w:5,n:'Long arms',base:300e3,g:2.4,max:8,bot:1,t:l=>`Robots work a patch ${100+l*10}% as wide`},
+ rmax:{w:6,n:'Bigger crew',base:3e6,g:5,max:3,bot:1,t:l=>`Up to ${l} extra robot${l==1?'':'s'} of every kind`}};
 /* Gereedschap speel je op volgorde vrij: eerst genoeg upgrades op het vorige */
 const TOOLS={hand:{n:'Hand'},hark:{n:'Rake',d:'The fastest way to pull: walk and comb a whole strip loose. Your robots pick it up, or you do with GRAB',cost:800,after:'hand',lv:12,w:1},riek:{n:'Fork',d:'Pulls up a whole patch at once',cost:8000,after:'hark',lv:8,w:2},zuig:{n:'Vacuum',d:'Pulls everything around you straight into your backpack, and your backpack holds twice as much',cost:150e3,after:'riek',lv:10,w:4},trac:{n:'Tractor',d:'Drive a wide track through the field. Everything flies out and your robots pick it up',cost:1.2e6,after:'zuig',lv:9,w:5},rest:{n:'Farmer'}};
-const rakeN=(l=L('hdiep'))=>6+l+Math.floor(l*l/6),rakeP=()=>power(L('kracht'));
+const rakeN=(l=L('hdiep'))=>6+l+Math.floor(l*l/6),rakeP=()=>Math.max(power(L('kracht')),S.own.riek?forkP(L('rkr')):0);
 const own=t=>t=='rest'||t=='hand'||!!S.own[t],tlv=t=>Object.keys(UPS).reduce((n,k)=>n+(UPS[k].tool==t?L(k):0),0),ready=t=>S.open>=TOOLS[t].w&&own(TOOLS[t].after)&&tlv(TOOLS[t].after)>=TOOLS[t].lv;
 /* Volgorde van goedkoop naar duur: oprapen, inpakken, verkopen, zuigen, plukken, boren */
 const BOTS={
- raap:{n:'Picker Bot',d:'Picks up crops and takes them to the packing bin',cost:1000,g:3,w:1,max:6,kind:0,c:'#53c3d9',c2:'#ff5a36',cap:15},
+ raap:{n:'Picker Bot',d:'Scoops up carrots and brings them to Pack',cost:1000,g:3,w:1,max:6,kind:0,c:'#53c3d9',c2:'#ff5a36',cap:24,rad:1},
  pak:{n:'Packer Bot',d:'Packs everything into crates',cost:5000,g:4,w:2,max:3,kind:2,c:'#ffffff',c2:'#ff7ab8'},
  verkoop:{n:'Seller Bot',d:'Drives crates to the stall and sells them',cost:12e3,g:3.5,w:2,max:4,kind:3,c:'#ffb020',c2:'#4b4b5c'},
- zuig:{n:'Vacuum Bot',d:'Sucks up everything nearby',cost:120e3,g:3.2,w:4,max:5,kind:2,c:'#7d6bff',c2:'#7dffe0',cap:60},
- pluk:{n:'Puller Bot',d:'Pulls crops up',cost:400e3,g:2.6,w:5,max:6,kind:1,c:'#8bd450',c2:'#2b1a3d',pow:30},
- boor:{n:'Drill Bot',d:'Pulls up a whole patch at once',cost:1.5e6,g:3,w:6,max:5,kind:1,c:'#7a2038',c2:'#ff7a1a',pow:100}};
+ pluk:{n:'Puller Bot',d:'Pulls carrots all by itself. Grows stronger with every strength upgrade you buy',cost:5e3,g:2.6,w:2,max:6,kind:1,c:'#8bd450',c2:'#2b1a3d',pow:.4,rad:.95,hit:6},
+ zuig:{n:'Vacuum Bot',d:'Sucks up everything nearby',cost:60e3,g:3.2,w:3,max:5,kind:2,c:'#7d6bff',c2:'#7dffe0',cap:90,rad:2.2},
+ boor:{n:'Drill Bot',d:'Drills a big patch loose at once. Grows stronger with every strength upgrade you buy',cost:350e3,g:3,w:4,max:5,kind:1,c:'#7a2038',c2:'#ff7a1a',pow:.7,rad:1.3,hit:12}};
 /* ---------- Prestige: gouden zaden en wat je ermee koopt (blijft voor altijd) ---------- */
 const PERKS={
  munt:{n:'Green thumb',max:25,c:l=>2+l*2,t:l=>`+${l*10}% coins`},
@@ -287,16 +293,19 @@ const HANDS=[['Bare hand','#f4b183'],['Work glove','#e8622c'],['Iron hand','#9fb
 const lot=()=>({n:0,v:0,a:[0,0,0,0,0,0,0,0,0]});
 const put=(b,v,a)=>{b.n++;b.v+=v;if(a>=0)b.a[a]++},pour=(b,o)=>{b.n+=o.n;b.v+=o.v;o.a.forEach((x,i)=>b.a[i]+=x)};
 const take=(b,n)=>{const o=lot();n=Math.min(n,b.n);if(!n)return o;o.n=n;o.v=b.v*n/b.n;b.n-=n;b.v-=o.v;const king=b.n+n-b.a.reduce((s,x)=>s+x,0);let left=n-Math.min(n,king);for(let i=0;i<AREAS;i++){const k=Math.min(left,b.a[i]);b.a[i]-=k;o.a[i]=k;left-=k}if(!b.n)b.v=0;return o};
-const freshWorld=()=>({g:'1'.repeat(KI+1),loose:[],bin:lot(),crates:[],sold:[0,0,0,0,0,0,0,0,0],done:[0,0,0,0,0,0,0,0,0]});
-const fresh=()=>({v:8,era:1,run:0,seeds:0,perk:{},ach:{},st:{},q:[],gems:0,relic:{},hats:{},hat:'',boost:{},pt:0,gemQ:-999,day:'',coins:0,own:{},up:{},r:{},world:0,open:1,w:[],bag:lot(),hand:[],tool:'hand',pres:0,step:0,mute:0,t:Date.now()});
+const freshWorld=(w=0)=>({g:'1'.repeat(KIW[w]+1),loose:[],bin:lot(),crates:[],sold:[0,0,0,0,0,0,0,0,0],done:[0,0,0,0,0,0,0,0,0]});
+const fresh=()=>({v:9,era:1,run:0,seeds:0,perk:{},ach:{},st:{},q:[],gems:0,relic:{},hats:{},hat:'',boost:{},pt:0,gemQ:-999,day:'',coins:0,own:{},up:{},r:{},world:0,open:1,w:[],bag:lot(),hand:[],tool:'hand',pres:0,step:0,mute:0,t:Date.now()});
 let S=fresh();
 const L=k=>S.up[k]||0,N=k=>S.r[k]||0,P0=k=>S.perk[k]||0,achN=()=>Object.values(S.ach).reduce((a,b)=>a+b,0),gen=()=>S.w.reduce((t,q)=>t+(q?q.done.reduce((s,d,a)=>s+(d?GEN[a]:0),0):0),0),coinM=()=>(1+gen()/100)*(1+L('boer')*.04)*(1+P0('munt')*.1)*(1+achN()*.01)*(on('munt')?2:1),powM=()=>(1+gen()/100)*(1+L('boer')*.04)*(1+L('spier')*.05)*(1+P0('arm')*.1)*(on('kracht')?1.5:1),vOf=w=>WORLDS[w].val*Math.pow(1.3,S.pres),hpOf=w=>WORLDS[w].hp*Math.pow(1.5,S.pres),reus=w=>REUS[w]*Math.pow(1.5,S.pres),Wd=()=>S.w[S.world],W0=()=>WORLDS[S.world];
-const power=l=>Math.pow(1.18,l)*powM(),tugT=l=>.42*Math.pow(.94,l),many=l=>1+l+Math.floor(l*l/24),grabN=l=>2+l+Math.floor(l*l/6),cap=l=>Math.floor((20+l*11+l*l*2)*(S.relic.zak?1.2:1)*(S.own.zuig?2:1)),walk=l=>(5.2+l*.35)*(1+P0('been')*.04)*(S.relic.schoen?1.08:1),rad=l=>.9+l*.16,rake=l=>.9+l*.2,dec=n=>n.toFixed(1).replace(',','.'),forkP=l=>5*Math.pow(1.18,l)*powM(),forkT=l=>tugT(L('snel'))*.88*Math.pow(.98,l),sucP=l=>Math.max(12*Math.pow(1.18,l)*powM(),1.25*Math.pow(1.08,l)*Math.max(forkP(L('rkr')),power(L('kracht')))),sucR=l=>1.7+l*.2,sucN=l=>30+l*8,boxN=l=>30+l*15,tracW=l=>1.7+l*.22,tracP=l=>2.6*Math.pow(1.12,l)*Math.max(sucP(L('zpow')),forkP(L('rkr')),power(L('kracht'))),toolP=()=>S.tool=='trac'?tracP(L('tkr')):S.tool=='riek'?forkP(L('rkr')):S.tool=='zuig'?sucP(L('zpow')):power(L('kracht')),carry=()=>2+Math.floor(L('tas')/4),csize=()=>boxN(L('kist'));
+const power=l=>Math.pow(1.18,l)*powM(),tugT=l=>.42*Math.pow(.94,l),many=l=>1+l+Math.floor(l*l/24),grabN=l=>2+l+Math.floor(l*l/6),cap=l=>Math.floor((20+l*11+l*l*2)*(S.relic.zak?1.2:1)*(S.own.zuig?2:1)),walk=l=>(5.2+l*.35)*(1+P0('been')*.04)*(S.relic.schoen?1.08:1),rad=l=>1.3+l*.16,rake=l=>.9+l*.2,dec=n=>n.toFixed(1).replace(',','.'),forkP=l=>Math.max(5*Math.pow(1.18,l)*powM(),1.4*Math.pow(1.07,l)*power(L('kracht'))),forkT=l=>tugT(L('snel'))*.88*Math.pow(.98,l),sucP=l=>Math.max(12*Math.pow(1.18,l)*powM(),1.6*Math.pow(1.08,l)*Math.max(forkP(L('rkr')),power(L('kracht')))),sucR=l=>2.1+l*.2,sucN=l=>30+l*8,boxN=l=>30+l*15,tracW=l=>1.7+l*.22,tracP=l=>2.6*Math.pow(1.12,l)*Math.max(sucP(L('zpow')),forkP(L('rkr')),power(L('kracht'))),toolP=()=>S.tool=='trac'?tracP(L('tkr')):S.tool=='riek'?forkP(L('rkr')):S.tool=='zuig'?sucP(L('zpow')):power(L('kracht')),carry=()=>2+Math.floor(L('tas')/4),csize=()=>boxN(L('kist'));
 /* soorten upgrades gaan per wereld open; wat je al hebt blijft altijd bruikbaar */
 const can=k=>S.open>=(UPS[k].w||1)||L(k)>0,news=w=>[...Object.values(TOOLS),...Object.values(BOTS),...Object.values(UPS)].filter(o=>o.w==w).map(o=>o.n);
 const price=k=>Math.round(UPS[k].base*Math.pow(UPS[k].g,L(k))*(1-P0('korting')*.03)),bprice=k=>Math.round(BOTS[k].cost*Math.pow(BOTS[k].g,N(k)));
 const tier=()=>Math.min(5,Math.floor(L('kracht')/8));
-const botSpd=()=>(1+L('rsnel')*.12)*(1+P0('been')*.04)*(on('turbo')?2:1),botPow=k=>BOTS[k].pow*Math.pow(1.18,L('rkracht'))*powM(),botCap=k=>BOTS[k].cap+L('rbak')*6*(k=='zuig'?3:1);
+const botSpd=()=>(1+L('rsnel')*.12)*(1+P0('been')*.04)*(on('turbo')?2:1),botMax=k=>BOTS[k].max+L('rmax'),botRad=k=>BOTS[k].rad*(1+L('rwijd')*.1),botHit=k=>Math.round(BOTS[k].hit*(1+L('rwijd')*.2)),
+ /* robots trekken met een deel van jouw kracht (beste gereedschap), zo blijven ze altijd meetellen */
+ myPow=()=>Math.max(power(L('kracht')),S.own.riek?forkP(L('rkr')):0,S.own.zuig?sucP(L('zpow')):0,S.own.trac?tracP(L('tkr'))/2:0),botPow=k=>BOTS[k].pow*(1+L('rkracht')*.1)*myPow(),botCap=k=>Math.round(BOTS[k].cap*(1+L('rbak')*.25)),
+ botTier=()=>Math.min(4,Math.floor((L('rkracht')+L('rsnel')+L('rbak')+L('rwijd')+L('rmax'))/5));
 const doneN=w=>S.w[w]?S.w[w].done.reduce((a,b)=>a+b,0):0;
 function fmt(n){if(n<1000)return n<10&&n%1?n.toFixed(1).replace(',','.'):''+Math.round(n);const u=['K','M','B','T','Qa','Qi'];let i=-1;while(n>=999.5&&i<5){n/=1000;i++}return(n<10?n.toFixed(2):n<100?n.toFixed(1):n.toFixed(0)).replace(',','.')+u[i]}
 
@@ -427,12 +436,13 @@ const pill=(a,b,h,s=10)=>{const P0=[];for(let i=0;i<=3;i++){const t=i/3*1.571;P0
 /* steen met schuine bovenrand */
 const stoneG=(w,h,d)=>{const x=w/2,y=h/2,z=d/2,e=Math.min(.09,h*.3),V=[[-x,-y,-z],[x,-y,-z],[x,-y,z],[-x,-y,z],[-x,y-e,-z],[x,y-e,-z],[x,y-e,z],[-x,y-e,z],[-x+e,y,-z+e],[x-e,y,-z+e],[x-e,y,z-e],[-x+e,y,z-e]],q=[],F=(a,b,c,d)=>q.push(...V[a],...V[b],...V[c],...V[a],...V[c],...V[d]);for(const o of [0,4])for(let i=0;i<4;i++){const j=(i+1)%4;F(o+i,o+4+i,o+4+j,o+j)}F(8,11,10,9);const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(q,3));g.computeVertexNormals();return g};
 /* grond: foto van aarde en gras, trage wolkenschaduw en donkere gaten waar een wortel uit is */
+let HX=34.8;/* halve breedte van het vlak rond het eiland */
 const HN=1228,HS=new Uint8Array(HN*HN).fill(255),holeT=new T.DataTexture(HS,HN,HN,T.LuminanceFormat);holeT.magFilter=holeT.minFilter=T.LinearFilter;holeT.generateMipmaps=false;holeT.unpackAlignment=1;let holeN=0,holeAll=1;const holeP=new T.DataTexture(new Uint8Array(12*12),12,12,T.LuminanceFormat);holeP.unpackAlignment=1;holeP.needsUpdate=true;
-function hole(x,z){const px=Math.round((x-MID.x+37.8)/75.6*HN),pz=Math.round((z-MID.z+37.8)/75.6*HN);if(px<7||pz<7||px>HN-7||pz>HN-7)return;const P=holeP.image.data;for(let j=0;j<12;j++)for(let i=0;i<12;i++){const k=(pz+j-6)*HN+px+i-6,d=Math.hypot(i-5.5,j-5.5),v=d<2.6?70:d<4?70+(d-2.6)*110:d<5.6?250:255,o=Math.min(HS[k],v);HS[k]=o;P[j*12+i]=o}
+function hole(x,z){const px=Math.round((x-MID.x+HX)/(2*HX)*HN),pz=Math.round((z-MID.z+HX)/(2*HX)*HN);if(px<7||pz<7||px>HN-7||pz>HN-7)return;const P=holeP.image.data;for(let j=0;j<12;j++)for(let i=0;i<12;i++){const k=(pz+j-6)*HN+px+i-6,d=Math.hypot(i-5.5,j-5.5),v=d<2.6?70:d<4?70+(d-2.6)*110:d<5.6?250:255,o=Math.min(HS[k],v);HS[k]=o;P[j*12+i]=o}
  if(holeAll||quiet||++holeN>24){holeAll=1;return}holeP.needsUpdate=true;try{R.copyTextureToTexture(new T.Vector2(px-6,pz-6),holeP,holeT)}catch(e){holeAll=1}}
-const terraMat=new T.MeshLambertMaterial({vertexColors:true});terraMat.onBeforeCompile=s=>{Object.assign(s.uniforms,{dT:{value:DT},hT:{value:holeT},uT:U.t,uC:U.cloud,uG:U.grain,uM:{value:new T.Vector2(MID.x-37.8,MID.z-37.8)}});
+const UM={value:new T.Vector2()},US={value:75.6},terraMat=new T.MeshLambertMaterial({vertexColors:true});terraMat.onBeforeCompile=s=>{Object.assign(s.uniforms,{dT:{value:DT},hT:{value:holeT},uT:U.t,uC:U.cloud,uG:U.grain,uM:UM,uS:US});
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float soil;varying float vS;varying vec3 gP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvS=soil;gP=position;');
- s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D dT,hT;uniform float uT,uC,uG;uniform vec2 uM;varying float vS;varying vec3 gP;').replace('#include <color_fragment>',`#include <color_fragment>
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D dT,hT;uniform float uT,uC,uG;uniform vec2 uM;uniform float uS;varying float vS;varying vec3 gP;').replace('#include <color_fragment>',`#include <color_fragment>
  vec2 q=gP.xz;vec3 a=texture2D(dT,q*.21).rgb;
 #ifdef LITE
  vec3 b=a.gbr;float m=.5;
@@ -443,7 +453,7 @@ const terraMat=new T.MeshLambertMaterial({vertexColors:true});terraMat.onBeforeC
  a.rg=mix(vec2(.5),a.rg,.35+.65*uG);b.rg=mix(vec2(.5),b.rg,.35+.65*uG);float so=smoothstep(.32,.68,vS+(a.b-.5)*.5+(a.r-.5)*.25);
  float gr=.42+1.0*a.g*.75+.4*b.g,di=.34+.92*a.r+.42*b.r;
  diffuseColor.rgb*=mix(gr*vec3(1.+(m-.5)*.45*uG,1.,1.-(m-.5)*.5*uG),di*vec3(1.,.97,.94),so)*(.84+.32*m);
- float ho=texture2D(hT,(q-uM)/75.6).r;diffuseColor.rgb*=mix(1.,.28+.72*ho,so);
+ float ho=texture2D(hT,(q-uM)/uS).r;diffuseColor.rgb*=mix(1.,.28+.72*ho,so);
  
 #ifndef LITE
  float cl=texture2D(dT,q*.0062+vec2(uT*.0021,uT*.0013)).b;diffuseColor.rgb*=1.-uC*.24*smoothstep(.5,.72,cl);
@@ -470,6 +480,8 @@ const ICON={};{const blue='#bfe0f5',gold='#ffe29a',lila='#dccdfb',mk=(id,ps,bg,y
  mk('t:hark',[P(cyl(.06,.07,1.7,10),'#b98249',.25,1.15,-.1,0,0,-.35),P(rbox(1.5,.14,.14,.05),'#8a5a34',-.02,.38,0,0,0,-.05),...[-3,-2,-1,0,1,2,3].map(i=>P(cone(.05,.36,8),'#c9d0da',i*.22,.18,0,Math.PI))],gold,.8,3.9);
  mk('t:riek',[P(cyl(.06,.07,1.2,10),'#9a6a3c',0,1.45,0),P(rbox(.95,.12,.12,.05),'#7f8a97',0,.85,0),...[-1.5,-.5,.5,1.5].map(i=>P(cyl(.05,.02,.85,8),'#c3ccd9',i*.27,.42,0))],gold,.9,4);
  mk('t:zuig',[P(cyl(.16,.16,1,14),'#4b4b5c',0,1.35,0),P(cyl(.22,.66,.75,24),'#7d6bff',0,.55,0),P(new T.TorusGeometry(.66,.07,8,26),'#7dffe0',0,.2,0,1.57),P(rbox(.6,.45,.5,.14),'#ffc928',0,1.75,0)],gold,.95,4.1);
+ mk('u:rwijd',[P(rbox(.7,.7,.6,.14),'#8bd450',0,.8,0),P(ball(.1,2),'#2b1a3d',-.16,.9,.3),P(ball(.1,2),'#2b1a3d',.16,.9,.3),...[-1,1].flatMap(s=>[P(cyl(.08,.08,.8,10),'#7f8ba0',s*.7,.8,0,0,0,1.571),P(ball(.2,2),'#ff5a36',s*1.12,.8,0)])],lila,.8,4);
+ mk('u:rmax',[[-.6,0,'#53c3d9'],[.6,0,'#ffb020'],[0,.35,'#8bd450']].flatMap(([x,z,k])=>[P(rbox(.6,.6,.5,.13),k,x,.55,z),P(ball(.25,2),k,x,1.05,z),P(ball(.07,2),'#2b1a3d',x-.1,1.08,z+.22),P(ball(.07,2),'#2b1a3d',x+.1,1.08,z+.22),P(ball(.09,2),'#ff5a36',x,1.38,z)]),lila,.8,4.1);
  mk('t:trac',[P(rbox(.8,.5,1.1,.12),'#e53935',0,.85,.4),P(rbox(.7,.12,.7,.05),'#2b2f3a',0,.72,-.4),P(rbox(.6,.5,.1,.05),'#4b4b5c',0,1.05,-.7),P(cyl(.05,.05,.6,8),'#4b4b5c',.25,1.35,.6),P(rbox(2,.34,.14,.05),'#ffc928',0,.3,1.25),...[-1,1].flatMap(s=>[P(cyl(.52,.52,.3,22),'#23262e',s*.6,.52,-.35,0,0,1.571),P(cyl(.28,.28,.34,18),'#ffc928',s*.6,.52,-.35,0,0,1.571),P(cyl(.3,.3,.22,18),'#23262e',s*.52,.3,.75,0,0,1.571),P(cyl(.16,.16,.26,14),'#ffc928',s*.52,.3,.75,0,0,1.571)])],gold,.7,4.6);
  mk('carrots',[-.45,0,.45].flatMap((x,i)=>[P(cone(.24,1.05,14),['#f58220','#ff8f2e','#e8731a'][i],x,.62,i==1?.15:0,Math.PI,0,x*.35),...[-.12,0,.12].map(o=>P(cone(.07,.45,6),'#4f9a35',x+o,1.3,i==1?.15:0,0,0,-o*2))]),gold,.8,3.7)}
 const standGeo=same(carrot(1)),farGeo=carrot(0),tinyGeo=carrot(-1);
@@ -542,7 +554,7 @@ const binFill=mesh([P(box(2.1,.1,1.3),'#ffffff')],false);binFill.visible=false;s
 
 
 /* gewassen: één instanced mesh in de grond, twee voor wat los ligt */
-let ground=[],kingM=null,LM=[],LL=[[],[]];const O=new T.Object3D(),MAXL=KI+40;
+let ground=[],kingM=null,LM=[],LL=[[],[]];const O=new T.Object3D();let MAXL=0;
 let hTier=-1,world=null,crops=[],loose=[],bots=[],hot=new Set(),quiet=false;
 const bits=[...Array(60)].map(()=>{const m=new T.Mesh(ball(.09,0),new T.MeshLambertMaterial());m.visible=false;scene.add(m);return m});let bi=0;
 function burst(x,y,z,c,n){if(quiet)return;y+=hgt(x,z);if(calm)n=Math.ceil(n/3);while(n--){const m=bits[bi++%60];m.material.color.set(c);m.position.set(x,y,z);m.v=[rnd(-2.5,2.5),rnd(2.5,5.5),rnd(-2.5,2.5)];m.life=.95;m.visible=true}}
@@ -554,13 +566,13 @@ function pop(txt,x,y,z,big){if(quiet)return;y+=hgt(x,z);if(pops.length>12)pops.s
 
 /* willekeurig verspreid, maar per wereld altijd hetzelfde zodat je voortgang klopt */
 /* ---------- Landschap: vlakke terrassen op verschillende hoogtes, met stapelmuurtjes ertussen ---------- */
-const GS=.6,GN=126,GX=MID.x-37.5,GZ=MID.z-37.5,HG=new Float32Array(GN*GN),RG=new Int8Array(GN*GN),SG=new Float32Array(GN*GN),sm=(v,a,b)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)};
+let GN=0,GX=0,GZ=0,HG,RG,SG,RW,GT=0;const GS=.6;function sizeW(w){setW(w);GT=Math.ceil((MID.R+1.5)*2/4.2);HX=GT*2.1;GN=Math.ceil(HX*2/GS);GX=MID.x-GN*GS/2+GS/2;GZ=MID.z-GN*GS/2+GS/2;HG=new Float32Array(GN*GN);RG=new Int8Array(GN*GN);SG=new Float32Array(GN*GN);RW=new Int8Array(GN*GN);UM.value.set(MID.x-HX,MID.z-HX);US.value=HX*2}
+const sm=(v,a,b)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)};
 let RAW=0; /* veldnummer zonder randstrook: 9 = erf rond de kraam, 10 = buitenrand */
 let LV=Array(11).fill(0); /* hoogte per veld */
 let RD=0; /* afstand tot de dichtstbijzijnde grens, gevuld door field() */
 const field=(w,x,z)=>{const mx=x-MID.x,mz=z-MID.z,d0=Math.hypot(mx,mz),t=Math.atan2(mz,mx),wx=x+1.7*Math.sin(z*.33+w*2)+.75*Math.sin(z*.85+x*.4+w),wz=z+1.7*Math.sin(x*.3+w*3+1)+.75*Math.sin(x*.8-z*.45+w);let a=0,b1=1e9,b2=1e9;for(let i=0;i<AREAS;i++){const d=Math.hypot(wx-LX(w,i),wz-LZ(w,i))-WT[w][i];if(d<b1){b2=b1;b1=d;a=i}else if(d<b2)b2=d}
  const m0=d0-(8.7+.6*Math.sin(t*3+w)+.35*Math.sin(t*7+w*2)),m1=MID.R-1.7+.45*Math.sin(t*5+w)+.3*Math.sin(t*11)-d0;RAW=m0<0?9:m1<0?10:a;RD=Math.min((b2-b1)*.62,m0,m1);return a};
-const RW=new Int8Array(GN*GN);
 function land(w){const nb=Array.from({length:11},()=>new Set());for(let j=0;j<GN;j++)for(let i=0;i<GN;i++){const k=j*GN+i,a=field(w,GX+i*GS,GZ+j*GS);SG[k]=RD;RG[k]=RD>.55?a:-1;RW[k]=RAW;if(i&&RW[k-1]!=RAW){nb[RAW].add(RW[k-1]);nb[RW[k-1]].add(RAW)}if(j&&RW[k-GN]!=RAW){nb[RAW].add(RW[k-GN]);nb[RW[k-GN]].add(RAW)}}
  /* buren krijgen altijd een ander niveau */
  /* bijna alles ligt gelijk, hooguit drie velden per wereld een halve meter hoger */
@@ -580,7 +592,7 @@ const NV=new T.Vector3(),UP=new T.Vector3(0,1,0),slope=(x,z)=>NV.set(hgt(x-.5,z)
 const near0=(x,z)=>RG[clamp(Math.round((z-GZ)/GS),0,GN-1)*GN+clamp(Math.round((x-GX)/GS),0,GN-1)];
 /* willekeurig verspreid, maar per wereld altijd hetzelfde zodat je voortgang klopt */
 /* nooit een gewas tegen de achterkant van een muurtje, of achter schuur, bord of reus: vanuit de camera moet alles te zien zijn */
-let SIGNS=[],GATES=[];const clear=(w,a,x,z)=>{if(field(w,x,z)!=a||RD<.68||Math.abs(hgt(x,z)-LV[a])>.03)return false;for(const [sx,sz] of SIGNS)if(Math.abs(x-sx)<1.1&&z<sz+.1&&z>sz-3)return false;if(z<MID.z&&Math.hypot(x-MID.x,z-MID.z)>31.6)return false;for(const [e,d] of [[0,.5],[0,1.05],[-.35,.75],[.35,.75]]){field(w,x+e,z+d);if(RAW!=a)return false}
+let SIGNS=[],GATES=[];const clear=(w,a,x,z)=>{if(field(w,x,z)!=a||RD<.68||Math.abs(hgt(x,z)-LV[a])>.03)return false;for(const [sx,sz] of SIGNS)if(Math.abs(x-sx)<1.1&&z<sz+.1&&z>sz-3)return false;if(z<MID.z&&Math.hypot(x-MID.x,z-MID.z)>MID.R-2.9)return false;for(const [e,d] of [[0,.5],[0,1.05],[-.35,.75],[.35,.75]]){field(w,x+e,z+d);if(RAW!=a)return false}
  if(x>-3.9&&x<2&&z>-13.4&&z<-8.5)return false;if(x>5.6&&x<8.2&&z>-10.4&&z<-6.5)return false;
  const X=LX(w,8),Z=LZ(w,8);return!(Math.abs(x-X)<2.1&&z<Z&&z>Z-4.2)};
 const scatter=w=>{let q=w*7919+101;const r=()=>(q=(q*16807+11)%2147483647)/2147483647,o=[],cells=RAD.map(()=>[]);RG.forEach((a,k)=>{if(a>=0)cells[a].push(k)});
@@ -637,7 +649,7 @@ function chunk(o){const g=o.geometry,A=g&&g.attributes.position;if(!o.isMesh||o.
 function cover(a,first){if(!first)paint();const X=LX(S.world,a),Z=LZ(S.world,a),y0=LV[a],ps=[P(cyl(.07,.07,3,6),'#ffffff',X,1.5+y0,Z),P(box(1.3,.75,.06),'#ffc928',X+.68,2.6+y0,Z)],C=[];RG.forEach((r,k)=>{if(r==a)C.push(k)});for(let i=0;i<20+RAD[a]*6;i++){const k=C[(i*7919)%C.length],u=GX+(k%GN)*GS,w=GZ+(k/GN|0)*GS,h=hgt(u,w);ps.push(P(ball(.13,0),['#ff5a36','#ffffff','#ffc928','#ff7ab8'][i%4],u,h+.3,w),P(cyl(.03,.03,.3,4),'#3fa535',u,h+.13,w))}const m=mesh(ps);m.own=1;world.add(m)}
 function build(w){
  if(world){scene.remove(world);world.traverse(o=>{if(o.own&&o.geometry)o.geometry.dispose()})}
- S.w[w]=S.w[w]||freshWorld();
+ sizeW(w);MAXL=KI+40;S.w[w]=S.w[w]||freshWorld(w);
  const W=WORLDS[w],D=SCENE[w],Q=S.w[w];world=new T.Group();scene.background=new T.Color(W.sky);scene.fog=new T.Fog(W.sky,30,75);
  const add=(ps,sh)=>{const o=mesh(ps,sh);o.receiveShadow=true;o.own=1;world.add(o);return o};
  land(w);const g=[P(cyl(MID.R-.05,MID.R-.05,.5,64),W.ground,MID.x,-.32,MID.z),P(cyl(MID.R-.2,MID.R-5,3.6,40),W.side,MID.x,-2.3,MID.z)];
@@ -645,7 +657,7 @@ function build(w){
   const sx=x-ux*1.1-uz*1.45,sz=z-uz*1.1+ux*1.45;SIGNS[a]=[sx,sz]}
  g.push(P(cyl(1.5,1.9,.3,14),new T.Color(W.soil).multiplyScalar(.85),LX(w,8),LV[8]-.04,LZ(w,8)),P(cyl(2.3,2.4,.06,18),W.side,STALL.x,.03,STALL.z+1.7),P(box(3.4,.06,3),W.side,BIN.x,.03,BIN.z+.2),P(box(3.6,.06,2.6),W.side,STACK.x,.03,STACK.z));
  let seed=w*97+13;const r=()=>(seed=(seed*16807+11)%2147483647)/2147483647;
-  const s=[],edge=[];for(let i=0;i<38;i++){const t=i/38*6.283+r()*.1,R=MID.R-1.1;if(Math.sin(t)>-.15)continue;edge.push([MID.x+Math.cos(t)*R,MID.z+Math.sin(t)*R])}
+  const s=[],edge=[];const nE=Math.round(MID.R*1.1);for(let i=0;i<nE;i++){const t=i/nE*6.283+r()*.1,R=MID.R-1.1;if(Math.sin(t)>-.15)continue;edge.push([MID.x+Math.cos(t)*R,MID.z+Math.sin(t)*R])}
  const bord=[];RG.forEach((a,k)=>{const x=GX+(k%GN)*GS,z=GZ+(k/GN|0)*GS,d=Math.hypot(x-MID.x,z-MID.z);if(a<0&&d>10&&d<MID.R-2&&SG[k]>.26&&SG[k]<.42)bord.push([x,z])});
  shade=edge.map(([x,z])=>[x-.3,z-.3,1.7]);shade.push([-1.2,-9.9,3.6],[6.7,-7.9,1.6]);
  /* hier en daar een pol gras of bloem aan de voet van de muurtjes */
@@ -658,17 +670,17 @@ function build(w){
  const q=new T.BufferGeometry();q.setAttribute('position',new T.BufferAttribute(pos,3));q.setAttribute('color',new T.BufferAttribute(new Float32Array(n*3),3));q.setAttribute('soil',new T.BufferAttribute(new Float32Array(n),1));q.setIndex(ix);q.computeVertexNormals();terra=new T.Mesh(q,terraMat);terra.visible=false;terra.own=1;world.add(terra);
   const Pc=Array.from({length:25},()=>[]);for(let t=0;t<ix.length;t+=3){const k=ix[t],a=Math.min(4,(k%GN)/GN*5|0),b=Math.min(4,(k/GN|0)/GN*5|0);Pc[b*5+a].push(ix[t],ix[t+1],ix[t+2])}for(const L of Pc)if(L.length){const g=new T.BufferGeometry();for(const n in q.attributes)g.setAttribute(n,q.attributes[n]);g.setIndex(L);const bx=new T.Box3(),v=new T.Vector3();for(const k of L)bx.expandByPoint(v.fromArray(pos,k*3));g.boundingSphere=bx.getBoundingSphere(new T.Sphere());const o=new T.Mesh(g,terraMat);o.receiveShadow=true;o.own=1;world.add(o)}paint()}
  if(w<5){const m=new T.Mesh(new T.CircleGeometry(130,32),(seaMat.color.set(W.sea),seaMat));m.rotation.x=-1.57;m.position.y=-2.2;m.own=1;world.add(m);
-  const isl=[];for(let i=0;i<7;i++){const a=-2.9+i*.45,d=45+r()*9;isl.push(P(cyl(3.5,4,1,9),W.ground,Math.cos(a)*d,-1.9,Math.sin(a)*d),...(real?(trees.push([Math.cos(a)*d,-1.45,Math.sin(a)*d,1.7,i]),[]):at(D.a,Math.cos(a)*d,-1.4,Math.sin(a)*d,1.6)))}add(isl,false)}
+  const isl=[];for(let i=0;i<7;i++){const a=-2.9+i*.45,d=MID.R+10.5+r()*9;isl.push(P(cyl(3.5,4,1,9),W.ground,Math.cos(a)*d,-1.9,Math.sin(a)*d),...(real?(trees.push([Math.cos(a)*d,-1.45,Math.sin(a)*d,1.7,i]),[]):at(D.a,Math.cos(a)*d,-1.4,Math.sin(a)*d,1.6)))}add(isl,false)}
  else{const v=[];for(let i=0;i<600;i++)v.push(rnd(-80,80),rnd(-50,14),rnd(-85,-24));const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(v,3));const pt=new T.Points(q,new T.PointsMaterial({color:'#fff',size:.3,fog:false}));pt.own=1;world.add(pt);add([P(ball(5,2),'#3f8fe0',11,-6,-40),P(ball(3.2,1),'#58c06a',9.6,-4.6,-37.4),P(ball(2.4,1),'#58c06a',13,-7.5,-37)],false).material=new T.MeshLambertMaterial({vertexColors:true,fog:false})}
  if(trees.length){const q=new T.InstancedMesh(w?fir(1):oak(),treeMat,trees.length);trees.forEach(([x,y,z,k,ry],i)=>{O.position.set(x,y,z);O.rotation.set(0,ry,0);O.scale.setScalar(k);O.updateMatrix();q.setMatrixAt(i,O.matrix)});q.frustumCulled=false;q.castShadow=true;q.customDepthMaterial=treeMat.dep;q.own=1;world.add(q)}
  /* graspollen op het erf en langs de randen */
- {const N=[1500,170,130,900,60,0][w],pts=[];for(let t=0;t<N*9&&pts.length<N;t++){const an=r()*6.283,rr=Math.sqrt(r())*(MID.R-1),x=MID.x+Math.cos(an)*rr,z=MID.z+Math.sin(an)*rr,k=clamp(Math.round((z-GZ)/GS),0,GN-1)*GN+clamp(Math.round((x-GX)/GS),0,GN-1),yard=RW[k]==9,rim=RW[k]==10;if(!(yard?r()<.55:rim?1:SG[k]<.5&&r()<.5))continue;const o={x,z},q=dist2=>Math.hypot(x-dist2.x,z-dist2.z);if(q(TRIP)<1.7||Math.abs(x-STALL.x)<2.3&&z<STALL.z+4&&z>STALL.z-1||q(BIN)<2.2||q(STACK)<2.2||gates.some(g=>Math.hypot(g[0]-x,g[1]-z)<1.2)||bump(o,.15))continue;pts.push([x,z,.42+r()*.4,r()*6.283])}
+ {const N=Math.round([1500,170,130,900,60,0][w]*(MID.R/34.5)**2),pts=[];for(let t=0;t<N*9&&pts.length<N;t++){const an=r()*6.283,rr=Math.sqrt(r())*(MID.R-1),x=MID.x+Math.cos(an)*rr,z=MID.z+Math.sin(an)*rr,k=clamp(Math.round((z-GZ)/GS),0,GN-1)*GN+clamp(Math.round((x-GX)/GS),0,GN-1),yard=RW[k]==9,rim=RW[k]==10;if(!(yard?r()<.55:rim?1:SG[k]<.5&&r()<.5))continue;const o={x,z},q=dist2=>Math.hypot(x-dist2.x,z-dist2.z);if(q(TRIP)<1.7||Math.abs(x-STALL.x)<2.3&&z<STALL.z+4&&z>STALL.z-1||q(BIN)<2.2||q(STACK)<2.2||gates.some(g=>Math.hypot(g[0]-x,g[1]-z)<1.2)||bump(o,.15))continue;pts.push([x,z,.42+r()*.4,r()*6.283])}
  if(pts.length){const gc=new T.Color(W.ground).lerp(new T.Color(w==2?'#9fb8c0':'#a8c040'),.35),tm=new T.InstancedMesh(tuftG(gc),cropMat,pts.length);pts.forEach(([x,z,k,ry],i)=>{O.position.set(x,hgt(x,z),z);O.rotation.set(0,ry,0);O.scale.set(k*1.1,k,k*1.1);O.updateMatrix();tm.setMatrixAt(i,O.matrix)});tm.frustumCulled=false;tm.receiveShadow=true;tm.own=1;world.add(tm)}}
  arrow.castShadow=false;U.grain.value=[1,.55,.2,.35,.8,.45][w];U.cloud.value=w==5?0:1;hemi.groundColor.set(w==4?'#ff8a4a':w==5?'#8a86b0':'#8f8068');
  const im=(geo,n,mt=cropMat)=>{const m=new T.InstancedMesh(geo,mt,n);m.customDepthMaterial=mt.dep;m.receiveShadow=true;m.frustumCulled=false;world.add(m);return m};
- ground=[];for(let k=0;k<324;k++){const cx=MID.x-37.8+4.2*(k%18)+2.1,cz=MID.z-37.8+4.2*(k/18|0)+2.1,g=new T.BufferGeometry();for(const n in standGeo[w].attributes)g.setAttribute(n,standGeo[w].attributes[n]);g.boundingSphere=new T.Sphere(new T.Vector3(cx,.3,cz),3.5);const g2=new T.BufferGeometry();for(const n in farGeo.attributes)g2.setAttribute(n,farGeo.attributes[n]);g2.boundingSphere=g.boundingSphere;const g3=new T.BufferGeometry();for(const n in tinyGeo.attributes)g3.setAttribute(n,tinyGeo.attributes[n]);g3.boundingSphere=g.boundingSphere;const m=im(g,190);m.near=g;m.far=g2;m.tiny=g3;m.cx=cx;m.cz=cz;m.frustumCulled=true;m.list=[];m.count=0;m.visible=false;ground.push(m)}
+ ground=[];for(let k=0;k<GT*GT;k++){const cx=MID.x-HX+4.2*(k%GT)+2.1,cz=MID.z-HX+4.2*(k/GT|0)+2.1,g=new T.BufferGeometry();for(const n in standGeo[w].attributes)g.setAttribute(n,standGeo[w].attributes[n]);g.boundingSphere=new T.Sphere(new T.Vector3(cx,.3,cz),3.5);const g2=new T.BufferGeometry();for(const n in farGeo.attributes)g2.setAttribute(n,farGeo.attributes[n]);g2.boundingSphere=g.boundingSphere;const g3=new T.BufferGeometry();for(const n in tinyGeo.attributes)g3.setAttribute(n,tinyGeo.attributes[n]);g3.boundingSphere=g.boundingSphere;const m=im(g,190);m.near=g;m.far=g2;m.tiny=g3;m.cx=cx;m.cz=cz;m.frustumCulled=true;m.list=[];m.count=0;m.visible=false;ground.push(m)}
  kingM=new T.Mesh(cropGeo[w],cropMat);kingM.castShadow=true;kingM.customDepthMaterial=cropMat.dep;world.add(kingM);LM=[im(lowGeo[w],MAXL,looseMat),im(lowGold[w],MAXL,looseMat)];LL=[[],[]];
- hot.clear();crops=scatter(w).map(([x,z,a,rot,sz,lean],i)=>{const mx=a<0?reus(w)*60:hpOf(w);return{i,x,z,a,king:a<0,up:Q.g[i]=='1',max:mx,hp:mx,k:0,by:null,rot,sz,lean}});HS.fill(255);holeAll=1;crops.forEach(c=>{if(c.up&&!c.king)rootIn(c);else plant(c);if(!c.up&&!c.king)hole(c.x,c.z)});
+ hot.clear();crops=scatter(w).map(([x,z,a,rot,sz,lean],i)=>{/* dicht bij de kraam zitten ze los, naar de rand toe steeds vaster: een nieuwe wereld begint vlot en je groeit mee naar buiten */const td=clamp((Math.hypot(x-MID.x,z-MID.z)-8.7)/(MID.R-10.4),0,1),mx=a<0?reus(w)*60:hpOf(w)*(w?.16+1.55*td*td:1);return{i,x,z,a,king:a<0,up:Q.g[i]=='1',max:mx,hp:mx,k:0,by:null,rot,sz,lean}});HS.fill(255);holeAll=1;crops.forEach(c=>{if(c.up&&!c.king)rootIn(c);else plant(c);if(!c.up&&!c.king)hole(c.x,c.z)});
  GFX.skip=1.5;loose=[];Q.loose.forEach(([x,z,v,a,gd])=>addL({x,z,v,a,gold:gd,t:1,vx:0,vz:0,rot:x*9,j:Math.abs(z*7%1)}));
  Q.done.forEach((d,a)=>d&&cover(a,1));
  binFill.material=new T.MeshLambertMaterial({color:new T.Color('#ee7d24')});
@@ -678,7 +690,9 @@ function build(w){
 function plant(c){const q=1-c.hp/c.max,s=c.up?c.sz:0;O.position.set(c.x,LV[c.king?8:c.a]+.05+(q*.45+c.k*.1)*(c.king?2.4:c.sz),c.z);O.rotation.set(c.lean,c.rot,c.k*Math.sin(time*(c.king?30+q*30:40))*(c.king?.07+q*.3:.14));O.scale.set(s*(1-c.k*.1),s*(1+c.k*.2),s*(1-c.k*.1));if(c.king){kingM.visible=c.up;kingM.position.copy(O.position);kingM.rotation.copy(O.rotation);kingM.scale.copy(O.scale);return}if(!c.up){rootOut(c);return}O.updateMatrix();const m=c.m;m.setMatrixAt(c.s,O.matrix);stuk(m.instanceMatrix,c.s)}
 /* alleen het stukje dat veranderde gaat naar de videochip */
 function stuk(b,i){const u=b.updateRange,o=i*16;if(u.count<0){u.offset=o;u.count=16}else{const e=Math.max(u.offset+u.count,o+16);u.offset=Math.min(u.offset,o);u.count=e-u.offset}b.needsUpdate=true}
-function rootIn(c){let k=clamp((c.x-MID.x+37.8)/4.2|0,0,17)+18*clamp((c.z-MID.z+37.8)/4.2|0,0,17);while(ground[k].list.length>=190)k=(k+1)%324;const m=c.m=ground[k];c.s=m.list.length;m.list.push(c);m.count=c.s+1;m.visible=true;plant(c)}
+/* alle gewassen rond een punt, via de tegels: scheelt tienduizenden vergelijkingen per beeld */
+function cropsNear(x,z,R){const o=[],i0=clamp((x-R-MID.x+HX)/4.2|0,0,GT-1),i1=clamp((x+R-MID.x+HX)/4.2|0,0,GT-1),j0=clamp((z-R-MID.z+HX)/4.2|0,0,GT-1),j1=clamp((z+R-MID.z+HX)/4.2|0,0,GT-1);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)for(const c of ground[j*GT+i].list)if(c.up)o.push(c);const K=crops[KI];if(K&&K.up&&Math.abs(K.x-x)<R&&Math.abs(K.z-z)<R)o.push(K);return o}
+function rootIn(c){let k=clamp((c.x-MID.x+HX)/4.2|0,0,GT-1)+GT*clamp((c.z-MID.z+HX)/4.2|0,0,GT-1);while(ground[k].list.length>=190)k=(k+1)%(GT*GT);const m=c.m=ground[k];c.s=m.list.length;m.list.push(c);m.count=c.s+1;m.visible=true;plant(c)}
 function rootOut(c){const m=c.m;if(!m)return;c.m=null;const e=m.list.pop();m.count=m.list.length;m.visible=m.count>0;if(e!==c){e.s=c.s;m.list[c.s]=e;plant(e)}}
 /* los liggende gewassen: vaste plek per stuk, alleen herschrijven wat beweegt */
 const SGat=(x,z)=>SG[clamp(Math.round((z-GZ)/GS),0,GN-1)*GN+clamp(Math.round((x-GX)/GS),0,GN-1)];
@@ -776,7 +790,7 @@ addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);addEventListener('blur'
 
 /* ---------- Spelregels ---------- */
 /* ---------- Lekker gevoel: trekreeks, muntenregen, veldgolf, reus, goud en wortelstapel ---------- */
-let mine=0,combo=0,comboT=-9,waveL=null,waveT=0,slow1=0,slowT=-99,shown=-1,coinB=0;
+const SHARE={me:0,bot:0};let botting=0,mine=0,combo=0,comboT=-9,waveL=null,waveT=0,slow1=0,slowT=-99,shown=-1,coinB=0;
 const fxOn=()=>!quiet&&!calm&&!S.eco&&GFX.l<4&&!calm1(),SCALE=[0,2,4,7,9];
 /* één toon uit een vrolijke toonladder, i hoger = toon hoger */
 function pling(i,wait=0,v=.1,type='triangle'){if(quiet||S.mute||!AC||AC.state!='running')return;const f=330*Math.pow(2,(SCALE[i%5]+12*Math.floor(i/5))/12),t=AC.currentTime+wait,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f*.6,t);o.frequency.exponentialRampToValueAtTime(f,t+.03);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+.17);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.18)}
@@ -811,13 +825,13 @@ plow.position.z=1.95;tracG.add(tracM,plow);tracG.visible=false;me.add(tracG);let
 function rideDraw(dt,mv,box){const on=S.tool=='trac'&&!box;if(on&&!rideK&&!quiet)puff(me.position.x,.3,me.position.z,'#ffffff',1.2,.8);rideK=on?1:0;tracG.visible=on;if(!on)return;const sp=AN.sp,t=time;for(const w of wheels)w.rotation.x+=sp*dt/w.R;plow.scale.x=tracW(L('tbr'))/1;plow.position.y=plowing?0:.32;plow.rotation.x=plowing?Math.sin(t*30)*.03:-.2;tracG.rotation.z=Math.sin(t*(mv?23:15))*(mv?.018:.006);tracG.position.y=AN.hopY+Math.abs(Math.sin(t*17))*(mv?.03:.008);
  body.position.set(0,.36+tracG.position.y,-.4);torso.rotation.set(.02,0,Math.sin(t*3)*.02);for(let i=0;i<2;i++){legs[i].rotation.x=-1.35;legs[i].rotation.z=(i?1:-1)*.12;legs[i].kn.rotation.x=1.1;arms[i].rotation.x=-1.15+Math.sin(t*5+i*2)*.05;arms[i].rotation.z=(i?-1:1)*.2;arms[i].el.rotation.x=-.35}
  if(mv&&Math.random()<dt*9){const a=me.rotation.y;puff(me.position.x-Math.sin(a)*1,.15,me.position.z-Math.cos(a)*1,plowing?W0().soil:'#cfc6b8',.7,.6)}if(Math.random()<dt*(plowing?7:2.5)){const a=me.rotation.y;puff(me.position.x+Math.sin(a)*.8+Math.cos(a)*.28,2.1,me.position.z+Math.cos(a)*.8-Math.sin(a)*.28,'#8d8a94',.28,1.1)}}
-let heavy=false,rkCd=0,riding=false,plowing=false,trV=9,motT=0,cd=0,gcd=0,sellT=0,dropT=0,anim=0,walkT=0,tg=[],shake=0,time=0,uiT=0,saveT=0,raking=false,sucking=false,sucB=0,near='',reach=0;
+let heavy=false,rkCd=0,riding=false,plowing=false,trV=9,rakV=99,motT=0,cd=0,gcd=0,sellT=0,dropT=0,anim=0,walkT=0,tg=[],shake=0,time=0,uiT=0,saveT=0,raking=false,sucking=false,sucB=0,near='',reach=0;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 /* niets blijft in of achter de schuur of in de kraam liggen: rolt eruit naar het erf */
 function out(l){if(l.x>-4&&l.x<2&&l.z>-13&&l.z<-7.9){l.z=-7.8;layL(l)}else if(Math.abs(l.x-STALL.x)<2&&l.z<STALL.z+1&&l.z>STALL.z-2.6){l.z=STALL.z+1.1;layL(l)}else if(l.x>5.6&&l.x<8.2&&l.z>-10&&l.z<-7){l.x=l.x<6.9?5.5:8.3;layL(l)}}
 function drop(x,z,v,a,gold,push=1.6){const q=rnd(0,6.28);addL({x,z,v,a,gold,t:0,vx:Math.cos(q)*push,vz:Math.sin(q)*push,rot:rnd(0,6.28)})}
 const gem=(n,x,z)=>{S.gems+=n;pop(`+${n} gem${n>1?'s':''}`,x,2.4,z,1);snd(990,1980,.3)};
-function tug(c,p){c.hp-=p;c.k=1;hot.add(c);burst(c.x,.15,c.z,W0().soil,c.king?4:1);if(c.hp>0)return false;const W=W0(),V=vOf(S.world);c.up=false;if(!c.king){hole(c.x,c.z);puff(c.x,.15,c.z,W.soil,.6,.7);if((hold||tap||keys[' '])&&!raking)AN.yank=Math.min(1,AN.yank+.55)}else AN.yank=1;st('pulled');c.by=null;c.k=0;
+function tug(c,p){c.hp-=p;c.k=1;hot.add(c);burst(c.x,.15,c.z,W0().soil,c.king?4:1);if(c.hp>0)return false;const W=W0(),V=vOf(S.world);c.up=false;if(!c.king){hole(c.x,c.z);puff(c.x,.15,c.z,W.soil,.6,.7);if((hold||tap||keys[' '])&&!raking)AN.yank=Math.min(1,AN.yank+.55)}else AN.yank=1;st('pulled');if(botting)SHARE.bot++;else SHARE.me++;c.by=null;c.k=0;
  if(c.king){for(let i=0;i<15;i++)drop(c.x,c.z,V*5,-1,1,5);st('kings');gem(3,c.x,c.z);pop('Giant '+W.crop.toLowerCase()+'!',c.x,3.6,c.z,1);burst(c.x,.6,c.z,'#ffd22e',26);shake=calm?0:.6;kingGo(c)}
  else{const g=Math.random()*100<luck();if(!quiet&&hold&&Math.random()<.0006){gem(1,c.x,c.z);burst(c.x,.6,c.z,'#5ff0ff',12)}drop(c.x,c.z,V*(g?8:1),c.a,g?1:0);if(g){st('gold');goldFx(c);pop('Gold!',c.x,1.4,c.z);burst(c.x,.5,c.z,'#ffd22e',7)}}return true}
 const earn=v=>{S.coins+=v;S.run+=v;st('coins',v)};
@@ -827,8 +841,8 @@ function mile(a,Q){Q.mile=Q.mile||[];const q=Math.min(3,Math.floor(Q.sold[a]/CNT
 /* de volgende wereld hangt alleen af van hoeveel velden er verkocht zijn, nooit van het moment zelf */
 function unlock(){if(S.world<5&&S.open<S.world+2&&doneN(S.world)>=NEED){S.open=S.world+2;const n=WORLDS[S.open-1].n;save();if(!quiet&&!$('modal').classList.contains('on'))ask(n+' is open!',`New there: ${news(S.open).join(', ')}. The crops are tougher but worth more. Go now, or later with the travel sign next to Sell.`,'Go there',()=>go(S.open-1),1)}}
 /* controle bij het laden: kwijtgeraakte gewassen tellen alsnog als verkocht, en open werelden kloppen altijd met de verkochte velden */
-function heal(){const N=(x,d=0)=>Number.isFinite(x)?x:d;S.coins=Math.max(0,N(S.coins));S.open=clamp(N(S.open,1)|0,1,6);S.world=clamp(N(S.world)|0,0,5);let got=0;
- for(let w=0;w<6;w++){const Q=S.w[w];if(!Q)continue;if(typeof Q.g!='string'||Q.g.length!=KI+1)Q.g=(String(Q.g||'')+'1'.repeat(KI+1)).slice(0,KI+1);const have=Array(AREAS).fill(0),bag=b=>b&&b.a&&b.a.forEach((n,a)=>have[a]+=N(n));
+function heal(){let CNT,KI,OFF;const N=(x,d=0)=>Number.isFinite(x)?x:d;S.coins=Math.max(0,N(S.coins));S.open=clamp(N(S.open,1)|0,1,6);S.world=clamp(N(S.world)|0,0,5);let got=0;
+ for(let w=0;w<6;w++){const Q=S.w[w];if(!Q)continue;CNT=CNTW[w];KI=KIW[w];OFF=CNT.map((_,i)=>CNT.slice(0,i).reduce((a,b)=>a+b,0));if(typeof Q.g!='string'||Q.g.length!=KI+1)Q.g=(String(Q.g||'')+'1'.repeat(KI+1)).slice(0,KI+1);const have=Array(AREAS).fill(0),bag=b=>b&&b.a&&b.a.forEach((n,a)=>have[a]+=N(n));
   for(let a=0;a<AREAS;a++)for(let k=0;k<CNT[a];k++)if(Q.g[OFF[a]+k]=='1')have[a]++;Q.loose.forEach(l=>{if(l[3]>=0)have[l[3]]++});bag(Q.bin);Q.crates.forEach(bag);if(w==S.world){bag(S.bag);S.hand.forEach(bag)}
   for(let a=0;a<AREAS;a++){Q.sold[a]=N(Q.sold[a]);const miss=CNT[a]-have[a]-Q.sold[a];if(miss>0){Q.sold[a]+=miss;got+=miss*vOf(w)}if(!Q.done[a]&&Q.sold[a]>=CNT[a]){Q.done[a]=1;got+=CNT[a]*vOf(w)*BONUS}}
   if(doneN(w)>=NEED)S.open=Math.max(S.open,Math.min(6,w+2))}
@@ -845,14 +859,14 @@ function step(dt){
  time+=dt;if(!quiet){S.pt+=dt;for(const k in S.boost)if((S.boost[k]-=dt)<=0){delete S.boost[k];toast(`${GEMS[k].n} has run out`,'You can use it again from Gems.')}}const W=W0(),Q=Wd(),p=me.position;
  let ix=joy.dx+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iz=joy.dy+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);const il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il}
  const moving=il>.12,act=hold||tap||keys[' '];raking=S.tool=='hark'&&!!act;sucking=S.tool=='zuig'&&!!act;riding=S.tool=='trac'&&!S.hand.length;plowing=riding&&!!act;
- if(moving){const v=riding?Math.min(walk(L('loop'))*(1.3+L('tsn')*.09),plowing?trV:99):walk(L('loop'))*(raking?1.15+L('hsnel')*.08:act&&tg.length?(sucking?.8:.42)+L('uith')*.06:1);const ox=p.x,oz=p.z;p.x+=ix*v*dt;p.z+=iz*v*dt;ring0(p,MID.R-1.3);bump(p,riding?.62:.36);if(Math.hypot(p.x-ox,p.z-oz)>.001){/* over een muurtje springen in plaats van erdoorheen */if(!AN.air){const lx=p.x+ix/il*.5,lz=p.z+iz/il*.5;field(S.world,lx,lz);const w1=RD,r1=RAW;field(S.world,p.x,p.z);if((w1<.3||r1!=RAW)&&!GATES.some(g=>Math.hypot(g[0]-lx,g[1]-lz)<1.15)&&r1!=10){AN.air=1;AN.hopV=4.9;puff(p.x,.1,p.z,W.ground,.5,.3)}}}walkT+=dt*v*2.3;st('walk',Math.hypot(p.x-ox,p.z-oz));if(S.step==0&&walkT>8)S.step=1}
+ if(moving){const v=riding?Math.min(walk(L('loop'))*(1.3+L('tsn')*.09),plowing?trV:99):(raking?Math.min(walk(L('loop'))*(1.15+L('hsnel')*.08),rakV):walk(L('loop')))*(raking?1:act&&tg.length?(sucking?.8:.42)+L('uith')*.06:1);const ox=p.x,oz=p.z;p.x+=ix*v*dt;p.z+=iz*v*dt;ring0(p,MID.R-1.3);bump(p,riding?.62:.36);if(Math.hypot(p.x-ox,p.z-oz)>.001){/* over een muurtje springen in plaats van erdoorheen */if(!AN.air){const lx=p.x+ix/il*.5,lz=p.z+iz/il*.5;field(S.world,lx,lz);const w1=RD,r1=RAW;field(S.world,p.x,p.z);if((w1<.3||r1!=RAW)&&!GATES.some(g=>Math.hypot(g[0]-lx,g[1]-lz)<1.15)&&r1!=10){AN.air=1;AN.hopV=4.9;puff(p.x,.1,p.z,W.ground,.5,.3)}}}walkT+=dt*v*2.3;st('walk',Math.hypot(p.x-ox,p.z-oz));if(S.step==0&&walkT>8)S.step=1}
  if(AN.air){AN.hopV-=15*dt;AN.hopY+=AN.hopV*dt;if(AN.hopY<=0){AN.hopY=0;AN.air=0;AN.land=1;if(!quiet){puff(p.x,.1,p.z,W.ground,.55,.25);snd(120,60,.06)}}}
  for(const c of hot){c.k=Math.max(0,c.k-dt*6)}
  let face=moving?Math.atan2(ix,iz):null;
  /* trekken met hand of riek */
  const K=crops[KI],weak=toolP()<reus(S.world);heavy=weak&&K.up&&dist(K,p)<2.3;
- tg=[];reach=S.tool=='riek'?rad(L('riek')):S.tool=='zuig'?sucR(L('zber'))*.9:0;
- if(S.tool!='hark'&&S.tool!='trac'&&!quiet){const m=reach||1+L('multi')*.09;for(const c of crops)if(c.up&&!(c.king&&weak)&&Math.abs(c.x-p.x)<3&&dist(c,p)<(c.king?2.4:c.hp<c.max?m+.7:m))tg.push(c);/* begonnen gewassen eerst afmaken, ook als je doorloopt */const key=c=>dist(c,p)-(c.hp<c.max?3-c.hp/c.max:0);tg.sort((a,b)=>key(a)-key(b));if(S.tool=='hand')tg.length=Math.min(tg[0]&&tg[0].king?1:many(L('multi')),tg.length)}
+ tg=[];reach=S.tool=='riek'?rad(L('riek')):S.tool=='zuig'?sucR(L('zber')):0;
+ if(S.tool!='hark'&&S.tool!='trac'&&!quiet){const m=reach||1+L('multi')*.09;for(const c of cropsNear(p.x,p.z,3))if(c.up&&!(c.king&&weak)&&Math.abs(c.x-p.x)<3&&dist(c,p)<(c.king?2.4:c.hp<c.max?m+.7:m))tg.push(c);/* begonnen gewassen eerst afmaken, ook als je doorloopt */const key=c=>dist(c,p)-(c.hp<c.max?3-c.hp/c.max:0);tg.sort((a,b)=>key(a)-key(b));if(S.tool=='hand')tg.length=Math.min(tg[0]&&tg[0].king?1:many(L('multi')),tg.length)}
  cd-=dt;if(tg.length&&act){if(!moving&&S.tool=='hand')face=Math.atan2(tg[0].x-p.x,tg[0].z-p.z);const T0=S.tool=='riek'?forkT(L('rieks')):sucking?.3:tugT(L('snel'));
   if(cd<=0||(tap&&cd<T0*.5)){cd=T0;anim=1;snd(150+rnd(0,30),90,.07);let got=0;const z0=loose.length;mine=1;for(const c of tg)if(tug(c,toolP()))got++;mine=0;if(sucking)for(let i=z0;i<loose.length;i++)loose[i].rk=1;if(tg[0]?.king&&!got){const q=1-tg[0].hp/tg[0].max;snd(60+q*70,40,.16,'sine',.22);shake=calm?0:Math.max(shake,q*.12)}if(got){comboUp(got);if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}if(S.step<2)S.step=2}}}
  tap=false;anim=Math.max(0,anim-dt*5);
@@ -860,11 +874,11 @@ function step(dt){
  /* de hark kamt al lopend een hele strook los en laat alles liggen: rapen doen de robots, of jij met PAK */
  /* de tractor ploegt een brede baan. Taaie grond remt hem af tot alles voor de ploeg los is, dus hij rijdt nooit iets voorbij */
  if(riding&&!quiet&&(motT-=dt)<0){motT=plowing?.1:.16;snd(plowing?62:48,plowing?50:44,.09,'sawtooth',plowing?.045:.022)}
- if(!plowing)trV=99;rkCd=Math.max(0,rkCd-dt);if(plowing&&rkCd<=0&&!quiet){rkCd=.16;const sx=Math.sin(me.rotation.y),sz=Math.cos(me.rotation.y),w=tracW(L('tbr')),P1=tracP(L('tkr')),q=[];for(const c of crops)if(c.up&&Math.abs(c.x-p.x)<6&&Math.abs(c.z-p.z)<6&&!(c.king&&weak)){const dx=c.x-p.x,dz=c.z-p.z,al=dx*sx+dz*sz,e=c.king?1.5:0;if(al>-.5&&al<2.3+e&&Math.abs(dx*sz-dz*sx)<w+e)q.push([al,c])}
+ if(!plowing)trV=99;if(!raking)rakV=99;rkCd=Math.max(0,rkCd-dt);if(plowing&&rkCd<=0&&!quiet){rkCd=.16;const sx=Math.sin(me.rotation.y),sz=Math.cos(me.rotation.y),w=tracW(L('tbr')),P1=tracP(L('tkr')),q=[];for(const c of cropsNear(p.x,p.z,6))if(c.up&&Math.abs(c.x-p.x)<6&&Math.abs(c.z-p.z)<6&&!(c.king&&weak)){const dx=c.x-p.x,dz=c.z-p.z,al=dx*sx+dz*sz,e=c.king?1.5:0;if(al>-.5&&al<2.3+e&&Math.abs(dx*sz-dz*sx)<w+e)q.push([al,c])}
   let g=0,need=0;const n0=loose.length;mine=1;for(const [al,c] of q){if(tug(c,P1))g++;else if(!c.king&&al<1.9)need=Math.max(need,c.hp/P1*.16/Math.max(.25,al+.3))}mine=0;trV=need>0?clamp(1/need,.45,99):99;
   for(let i=n0;i<loose.length;i++){const l=loose[i],pe=(l.x-p.x)*sz-(l.z-p.z)*sx,s=pe>=0?1:-1,k=rnd(1.6,4.2);l.vx=sz*s*k-sx*rnd(.5,2);l.vz=-sx*s*k-sz*rnd(.5,2)}
   if(q.length){shake=calm?0:Math.max(shake,.05);anim=.4}if(g){comboUp(g);if(S.step<2)S.step=2;if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}}}
- if(raking&&rkCd<=0&&!quiet){rkCd=.26;const sx=Math.sin(me.rotation.y),sz=Math.cos(me.rotation.y),w=rake(L('hark')),q=[];for(const c of crops)if(c.up&&!c.king&&Math.abs(c.x-p.x)<4&&Math.abs(c.z-p.z)<4){const dx=c.x-p.x,dz=c.z-p.z,al=dx*sx+dz*sz;if(al>.1&&al<2.1&&Math.abs(dx*sz-dz*sx)<w)q.push([c.hp<c.max?al-3:al,c])}if(q.length){q.sort((a,b)=>a[0]-b[0]);let g=0;const n0=loose.length;mine=1;for(const [,c] of q.slice(0,rakeN()))if(tug(c,rakeP()))g++;mine=0;if(g)st('raked',g);snd(130+rnd(0,40),80,.06,'sawtooth',.04);if(g){comboUp(g);if(S.step<2)S.step=2}}}
+ if(raking&&rkCd<=0&&!quiet){rkCd=.26;const sx=Math.sin(me.rotation.y),sz=Math.cos(me.rotation.y),w=rake(L('hark')),q=[];for(const c of cropsNear(p.x,p.z,4))if(c.up&&!c.king&&Math.abs(c.x-p.x)<4&&Math.abs(c.z-p.z)<4){const dx=c.x-p.x,dz=c.z-p.z,al=dx*sx+dz*sz;if(al>.1&&al<2.1&&Math.abs(dx*sz-dz*sx)<w)q.push([c.hp<c.max?al-3:al,c])}if(q.length){q.sort((a,b)=>a[0]-b[0]);let g=0;const n0=loose.length;mine=1;let nd=0;const RP=rakeP();for(const [al,c] of q.slice(0,rakeN()))if(tug(c,RP))g++;else nd=Math.max(nd,c.hp/RP*.26/Math.max(.25,al));mine=0;rakV=nd>0?clamp(1/nd,.12,99):99;if(g)st('raked',g);snd(130+rnd(0,40),80,.06,'sawtooth',.04);if(g){comboUp(g);if(S.step<2)S.step=2}}}
  /* wat los ligt: stuiteren, harken, in de pakbak */
  const fx=Math.sin(me.rotation.y),fz=Math.cos(me.rotation.y),rw=rake(L('hark')),rd=1.6+L('hdiep')*.3,sr=sucR(L('zber'));let mag=on('magneet'),swept=0,room0=cap(L('tas'))-S.bag.n;sucB=Math.min(sucking?sucB+sucN(L('zkr'))*dt:0,20);
  for(const l of loose){if(l.t<1){l.t=Math.min(1,l.t+dt*1.9);l.x+=l.vx*dt*(1-l.t)*2;l.z+=l.vz*dt*(1-l.t)*2;layL(l)}
@@ -887,20 +901,20 @@ function step(dt){
  sellT-=dt;if(sellT<=0&&(S.hand.length||S.bag.n)&&dist({x:STALL.x,z:STALL.z+1.6},p)<2.3){sellT=.16;let v;if(S.hand.length){v=sell(S.hand.pop(),CRATE);fly(crateGeo,[p.x,2,p.z],{x:STALL.x,y:1.2,z:STALL.z},.7)}else{const nb1=Math.min(18,S.bag.n);v=sell(S.bag,1);S.bag=lot();for(let i=0;i<nb1;i++){fly(cropGeo[S.world],[p.x,2.4-i*.05,p.z],{x:STALL.x+rnd(-.7,.7),y:1.2,z:STALL.z},.7,i*.045);pling(i*.6|0,i*.045,.05)}}coinRain(Math.min(12,4+Math.floor(Math.log10(v+1))*2));pop('+'+fmt(v),STALL.x+rnd(-.8,.8),2.2,STALL.z+.5,1);snd(880,1320,.08,'square',.05);coinsOut(Math.min(9,3+Math.floor(Math.log10(v+1))*2),STALL.x,STALL.z+.5,p);if(S.step<4)S.step=4}
  for(const b of bots){b.go=0;think(b,dt,Q)}
  wave(dt);
- if(!quiet){/* robots en boer gaan voor elkaar opzij */for(let i=0;i<bots.length;i++){const b=bots[i];let dx=b.x-p.x,dz=b.z-p.z,d=Math.hypot(dx,dz);if(d<.75&&d>.01){b.x+=dx/d*(.75-d);b.z+=dz/d*(.75-d)}for(let j=i+1;j<bots.length;j++){const c=bots[j];dx=c.x-b.x;dz=c.z-b.z;d=Math.hypot(dx,dz);if(d<.7){const q=(.7-d)*.5*Math.min(1,dt*10);if(d<.01){dx=.01*(i+1);dz=.01;d=.02}b.x-=dx/d*q;b.z-=dz/d*q;c.x+=dx/d*q;c.z+=dz/d*q}}if((b.jam||0)<6)bump(b,.3)}}
+ if(!quiet){/* robots en boer gaan voor elkaar opzij */for(let i=0;i<bots.length;i++){const b=bots[i];let dx=b.x-p.x,dz=b.z-p.z,d=Math.hypot(dx,dz);if(d<.75&&d>.01&&!(b.ns>2)){b.x+=dx/d*(.75-d);b.z+=dz/d*(.75-d)}for(let j=i+1;j<bots.length;j++){const c=bots[j];dx=c.x-b.x;dz=c.z-b.z;d=Math.hypot(dx,dz);if(d<.7){const q=(.7-d)*.5*Math.min(1,dt*10);if(d<.01){dx=.01*(i+1);dz=.01;d=.02}b.x-=dx/d*q;b.z-=dz/d*q;c.x+=dx/d*q;c.z+=dz/d*q}}if((b.jam||0)<6&&!(b.ns>2))bump(b,.3)}}
  let g=0;for(const l of loose)if(l.gone){dropL(l);g=1}if(g)loose=loose.filter(l=>!l.gone)}
-function goTo(b,x,z,stop,dt,sp){const dx=x-b.x,dz=z-b.z,d=Math.hypot(dx,dz);if(d<=stop)return true;b.r=Math.atan2(dx,dz);const s=Math.min(d-stop+.01,sp*dt),x0=b.x,z0=b.z;b.x+=dx/d*s;b.z+=dz/d*s;b.go=1;/* wie echt klem zit mag na een paar tellen door */if((b.jam||0)<6){steer(b,x0,z0,x,z,s);if(b.side&&d<stop+1.25)return true;if(Math.hypot(x-b.x,z-b.z)>d-s*.2)b.jam=(b.jam||0)+dt}else if((b.jam+=dt)>7.5)b.jam=0;return false}
+function goTo(b,x,z,stop,dt,sp){const dx=x-b.x,dz=z-b.z,d=Math.hypot(dx,dz);if(d<=stop){b.ns=0;return true}/* komt hij twee tellen niet dichterbij, dan loopt hij overal langs: robots raken nooit klem */if(b.tx!==x||b.tz!==z){b.tx=x;b.tz=z;b.bd=1e9;b.ns=0}if(d<b.bd-.05){b.bd=d;b.ns=0}else b.ns=(b.ns||0)+dt;b.r=Math.atan2(dx,dz);const s=Math.min(d-stop+.01,sp*dt),x0=b.x,z0=b.z;b.x+=dx/d*s;b.z+=dz/d*s;b.go=1;if(b.ns>2)return false;/* wie echt klem zit mag na een paar tellen door */if((b.jam||0)<6){steer(b,x0,z0,x,z,s);if(b.side&&d<stop+1.25)return true;if(Math.hypot(x-b.x,z-b.z)>d-s*.2)b.jam=(b.jam||0)+dt}else if((b.jam+=dt)>7.5)b.jam=0;return false}
 function nearest(b,arr,ok){if(time<(b.wait||0))return null;let best=1e9,r=null;for(const c of arr)if(!c.by&&ok(c)){const d=(c.x-b.x)**2+(c.z-b.z)**2;if(d<best){best=d;r=c}}if(r)r.by=b;else b.wait=time+.5;return r}
 function think(b,dt,Q){const sp=3.4*botSpd(),k=b.k;b.cd-=dt;b.busy=false;const home=()=>goTo(b,-1+b.id*.9+(k=='pluk'?0:k=='boor'?2:-1),-1.6-(k=='zuig'?1:0),.3,dt,sp);
  if(k=='pluk'||k=='boor'){if(!b.c||!b.c.up)b.c=nearest(b,crops,c=>c.up&&!c.king);if(!b.c)return home();
-  if(goTo(b,b.c.x,b.c.z,.8,dt,sp)){b.busy=true;b.r=Math.atan2(b.c.x-b.x,b.c.z-b.z);if(b.cd<=0){b.cd=.55/botSpd();const c=b.c;if(k=='boor'){for(const o of crops)if(o.up&&!o.king&&Math.abs(o.x-c.x)<1.1&&dist(o,c)<1.1)tug(o,botPow(k))}else tug(c,botPow(k))}}return}
+  if(goTo(b,b.c.x,b.c.z,.8,dt,sp)){b.busy=true;b.r=Math.atan2(b.c.x-b.x,b.c.z-b.z);if(b.cd<=0){b.cd=.55/botSpd();const c=b.c;const R=botRad(k),P=botPow(k);botting=1;let nh=botHit(k);tug(c,P);for(const o of cropsNear(c.x,c.z,R)){if(nh<2)break;if(o!==c&&!o.king&&dist(o,c)<R){nh--;tug(o,P)}}botting=0}}return}
  if(k=='raap'||k=='zuig'){const full=b.l.n>=botCap(k);if(!full&&(!b.c||b.c.gone))b.c=nearest(b,loose,l=>!l.gone&&l.t>=1);
-  if(full||(!b.c&&b.l.n)){if(b.c){b.c.by=null;b.c=null}if(goTo(b,BIN.x+(b.id-1.5)*.5,BIN.z+1.3,.4,dt,sp)){pour(Q.bin,b.l);b.l=lot();fly(cropGeo[S.world],[b.x,1.4,b.z],{x:BIN.x,y:.5,z:BIN.z},.6)}return}
+  if(full||(!b.c&&b.l.n)){if(b.c){b.c.by=null;b.c=null}if(goTo(b,BIN.x+((b.id%4)-1.5)*.5,BIN.z+1.3,1.7,dt,sp)){pour(Q.bin,b.l);b.l=lot();fly(cropGeo[S.world],[b.x,1.4,b.z],{x:BIN.x,y:.5,z:BIN.z},.6)}return}
   if(!b.c)return home();
-  if(goTo(b,b.c.x,b.c.z,.6,dt,sp)&&b.cd<=0){b.cd=.18/botSpd();const got=k=='zuig'?loose.filter(l=>!l.gone&&l.t>=1&&dist(l,b)<1.9).slice(0,botCap(k)-b.l.n):[b.c];for(const l of got){l.gone=1;put(b.l,l.v,l.a);if(got.length<9)fly((l.gold?goldGeo:cropGeo)[S.world],[l.x,.3,l.z],b.g,.6)}if(b.c&&!b.c.gone)b.c.by=null;b.c=null}return}
- if(k=='pak'){if(!goTo(b,BIN.x-1.1+b.id*1.1,BIN.z-1.7,.3,dt,sp))return;b.r=0;if(!Q.bin.n){b.idle=0;return}b.idle+=dt;if(Q.bin.n>=csize()||b.idle>4){b.busy=true;if(b.cd<=0){b.cd=1.4/botSpd();b.idle=0;pack()}}return}
- if(k=='verkoop'){const m=1+Math.floor(L('rbak')/3);if(b.box.length){if(goTo(b,STALL.x+(b.id-1.5)*.8,STALL.z+1.5,.4,dt,sp)){let v=0;for(const c of b.box)v+=sell(c,CRATE);b.box=[];pop('+'+fmt(v),b.x,2.2,b.z);coinsOut(3,STALL.x,STALL.z+.5,b.g.position);snd(700,1000,.06,'square',.03)}}
-  else if(Q.crates.length){if(goTo(b,STACK.x+(b.id-1.5)*.5,STACK.z+1.4,.4,dt,sp))b.box=Q.crates.splice(-m)}else goTo(b,STACK.x+1+b.id*.8,STACK.z+2.2,.3,dt,sp)}}
+  if(goTo(b,b.c.x,b.c.z,.6,dt,sp)&&b.cd<=0){b.cd=.18/botSpd();const R=botRad(k),got=[];let ro=botCap(k)-b.l.n;for(const l of loose){if(ro<1)break;if(!l.gone&&l.t>=1&&Math.abs(l.x-b.x)<R&&dist(l,b)<R){got.push(l);ro--}}if(!got.length&&b.c&&!b.c.gone)got.push(b.c);for(const l of got){l.gone=1;put(b.l,l.v,l.a);if(got.length<9)fly((l.gold?goldGeo:cropGeo)[S.world],[l.x,.3,l.z],b.g,.6)}if(b.c&&!b.c.gone)b.c.by=null;b.c=null}return}
+ if(k=='pak'){if(!goTo(b,BIN.x-1.1+(b.id%3)*1.1,BIN.z-1.7,b.at?2.2:.3+(b.lt=(b.lt||0)+dt)*.3,dt,sp))return;b.at=1;b.lt=0;b.r=0;if(!Q.bin.n){b.idle=0;return}b.idle+=dt;if(Q.bin.n>=csize()||b.idle>4){b.busy=true;if(b.cd<=0){b.cd=1.4/botSpd();b.idle=0;pack()}}return}
+ if(k=='verkoop'){const m=1+Math.floor(L('rbak')/3);if(b.box.length){if(goTo(b,STALL.x+((b.id%4)-1.5)*.8,STALL.z+1.5,1.2,dt,sp)){let v=0;for(const c of b.box)v+=sell(c,CRATE);b.box=[];pop('+'+fmt(v),b.x,2.2,b.z);coinsOut(3,STALL.x,STALL.z+.5,b.g.position);snd(700,1000,.06,'square',.03)}}
+  else if(Q.crates.length){if(goTo(b,STACK.x+((b.id%4)-1.5)*.5,STACK.z+1.4,1.2,dt,sp))b.box=Q.crates.splice(-m)}else goTo(b,STACK.x+1+b.id*.8,STACK.z+2.2,.3,dt,sp)}}
 /* Na een pauze: de robots halen (een deel van) de gemiste tijd echt in */
 function away(){const s=(Date.now()-S.t)/1000;S.t=Date.now();if(s<60||!bots.length)return;const c0=S.coins,d0=doneN(S.world),n=Math.min(6000,s*5);quiet=true;try{for(let i=0;i<n;i++)step(.1)}finally{quiet=false}hot.clear();crops.forEach(plant);const v=S.coins-c0,d=doneN(S.world)-d0;if(v>0)ask('Your robots kept working',`They earned ${fmt(v)} coins${d?` and sold ${d} whole field${d>1?'s':''}`:''}.`,'Continue',()=>{})}
 
@@ -916,7 +930,7 @@ function draw(dt){
  const Q=Wd();stackM.forEach((m,i)=>m.visible=i<Q.crates.length);binFill.visible=Q.bin.n>0;binFill.rotation.y=0;binFill.position.set(BIN.x,.15+Math.min(.55,Q.bin.n*.012),BIN.z);
  if(hot.size){for(const c of hot){plant(c);if(!c.k)hot.delete(c)}}
  LM.forEach((m,i)=>{m.count=LL[i].length;m.visible=m.count>0});
- for(const b of bots){const kd=BOTS[b.k].kind,gy=hgt(b.x,b.z)+(SGat(b.x,b.z)<.36&&!GATES.some(g=>Math.hypot(g[0]-b.x,g[1]-b.z)<1.1)?.3:0),v=b.go?1:0;b.y=ez(b.y===undefined?gy:b.y,gy,Math.min(1,dt*9));b.vv=ez(b.vv||0,v,Math.min(1,dt*7));b.g.position.set(b.x,b.y+(kd==2?.15+Math.sin(time*3+b.id)*.1:Math.abs(Math.sin(time*(kd==1?13:9)+b.id))*.05*b.vv),b.z);b.m.scale.set(1,1+Math.sin(time*9+b.id)*.025*b.vv+(b.busy?Math.sin(time*16)*.05:0),1);b.m.rotation.z=Math.sin(time*(kd==1?13:4.5)+b.id*2)*(kd==1?.07:.03)*b.vv;const d=(b.r||0)-b.g.rotation.y;b.g.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*Math.min(1,dt*9);b.m.rotation.x=(b.busy?Math.sin(time*16)*.13:0)+b.vv*.1;b.lm.visible=b.l.n>0;b.lm.geometry=cropGeo[S.world];b.bx.visible=b.box.length>0}
+ for(const b of bots){const kd=BOTS[b.k].kind,gy=hgt(b.x,b.z)+(SGat(b.x,b.z)<.36&&!GATES.some(g=>Math.hypot(g[0]-b.x,g[1]-b.z)<1.1)?.3:0),v=b.go?1:0;b.y=ez(b.y===undefined?gy:b.y,gy,Math.min(1,dt*9));b.vv=ez(b.vv||0,v,Math.min(1,dt*7));b.g.position.set(b.x,b.y+(kd==2?.15+Math.sin(time*3+b.id)*.1:Math.abs(Math.sin(time*(kd==1?13:9)+b.id))*.05*b.vv),b.z);const bt=botTier(),bs=1+bt*.09;if(b.tier!==bt){b.tier=bt;const M=b.m.material=b.m.material.clone();M.color.set(['#ffffff','#e4f2ff','#ffe3c2','#e6d4ff','#ffd34d'][bt]);if(M.emissive)M.emissive.set(['#000000','#04121c','#1c0d02','#12062a','#3a2600'][bt])}b.m.scale.set(bs,bs+Math.sin(time*9+b.id)*.025*b.vv+(b.busy?Math.sin(time*16)*.05:0),1);b.m.rotation.z=Math.sin(time*(kd==1?13:4.5)+b.id*2)*(kd==1?.07:.03)*b.vv;const d=(b.r||0)-b.g.rotation.y;b.g.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*Math.min(1,dt*9);b.m.rotation.x=(b.busy?Math.sin(time*16)*.13:0)+b.vv*.1;b.lm.visible=b.l.n>0;b.lm.geometry=cropGeo[S.world];b.bx.visible=b.box.length>0}
  let nb=0;const blob=(x,z,k)=>{O.position.set(x-.08,hgt(x-.08,z-.08)+.13,z-.08);O.quaternion.setFromUnitVectors(UP,slope(x,z));O.scale.set(k,1,k);O.updateMatrix();blobs.setMatrixAt(nb++,O.matrix)};blob(p.x,p.z,1.1);for(const b of bots)blob(b.x,b.z,1.35);blobs.count=nb;blobs.instanceMatrix.needsUpdate=true;
  for(const m of bits)if(m.visible){m.life-=dt;m.v[1]-=14*dt;m.position.x+=m.v[0]*dt;m.position.y+=m.v[1]*dt;m.position.z+=m.v[2]*dt;{const gy=hgt(m.position.x,m.position.z)+.05;if(m.position.y<gy){m.position.y=gy;m.v[1]*=-.35;m.v[0]*=.6;m.v[2]*=.6}}m.rotation.x+=dt*8;m.rotation.z+=dt*5;m.scale.setScalar(Math.max(.01,m.life*1.6));if(m.life<=0)m.visible=false}
  for(const m of flies)if(m.visible){m.t+=dt*3;if(m.t<0){m.scale.setScalar(.001);continue}if(m.t>=1){m.visible=false;continue}const t=m.t,q=m.b,y=q.isVector3?hgt(q.x,q.z)+1.3:q.y;m.position.set(m.a[0]+(q.x-m.a[0])*t,m.a[1]+(y-m.a[1])*t+Math.sin(t*3.14)*1.4,m.a[2]+(q.z-m.a[2])*t);m.rotation.set(t*6,t*5,0);m.scale.setScalar(m.s*(1-t*.3))}
@@ -1018,9 +1032,9 @@ function lbView(){const b=LB.by,me=lbMe&&lbMe.n,R=LB.got==b&&LB.rows,mine=R&&me&
 /* ---------- Upgradeboom ---------- */
 /* per wereld een strook; links de boer, midden het gereedschap, rechts de robots. [soort, kolom, rij, ouder] */
 const TREE=[['u:tas',0,0],['u:boer',1,0],['t:hand',2,0],['b:raap',3,0],['u:loop',0,1,'u:tas'],['t:hark',2,1,'t:hand'],
- ['u:kist',0,2,'u:loop'],['u:spier',1,2,'u:boer'],['t:riek',2,2,'t:hark'],['b:pak',3,2,'b:raap'],['b:verkoop',4,2,'b:raap'],
- ['u:geluk',0,3,'u:kist'],['u:uith',1,3,'u:spier'],['u:rsnel',3,3,'b:pak'],['t:zuig',2,4,'t:riek'],['t:trac',2,5,'t:zuig'],['b:zuig',3,4,'u:rsnel'],['u:rbak',4,4,'b:verkoop'],
- ['b:pluk',3,5,'b:zuig'],['u:rkracht',4,5,'u:rbak'],['b:boor',3,6,'b:pluk']],COLX=[11,30,50,70,89],BAND=[[0,2],[2,1],[3,1],[4,1],[5,1],[6,1]];
+ ['u:kist',0,2,'u:loop'],['u:spier',1,2,'u:boer'],['t:riek',2,2,'t:hark'],['b:pak',3,2,'b:raap'],['b:verkoop',4,2,'b:raap'],['b:pluk',3,3,'b:pak'],['u:rkracht',4,3,'b:verkoop'],
+ ['u:geluk',0,4,'u:kist'],['u:uith',1,4,'u:spier'],['u:rsnel',3,4,'b:pluk'],['b:zuig',4,4,'u:rkracht'],['t:zuig',2,5,'t:riek'],['b:boor',3,5,'u:rsnel'],['u:rbak',4,5,'b:zuig'],
+ ['t:trac',2,6,'t:zuig'],['u:rwijd',3,6,'b:boor'],['u:rmax',3,7,'u:rwijd']],COLX=[11,30,50,70,89],BAND=[[0,2],[2,2],[4,1],[5,1],[6,1],[7,1]];
 const RH=116,BH=30,rowY=r=>{let y=0;for(const [a,n] of BAND){y+=BH;if(r<a+n)return y+(r-a)*RH+38;y+=n*RH}return y};
 const BADGE={kracht:'<path d="M13 2L5 13h5l-1 9 9-12h-6z"/>',snel:'<path d="M4 5l7 7-7 7M12 5l7 7-7 7" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>',veel:'<path d="M12 4v16M4 12h16" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',op:'<path d="M12 21V4M5 11l7-7 7 7" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>',breed:'<path d="M3 12h18M7 7l-5 5 5 5M17 7l5 5-5 5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',ring:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="#fff" stroke-width="3"/><circle cx="12" cy="12" r="2.6"/>',zuig:'<path d="M12 3v11M6 9l6 6 6-6M4 20h16" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'};
 const BD={kracht:'kracht',snel:'snel',multi:'veel',greep:'op',hark:'breed',hdiep:'veel',hsnel:'snel',rkr:'kracht',riek:'ring',rieks:'snel',zber:'ring',zkr:'zuig',zpow:'kracht',tbr:'breed',tsn:'snel',tkr:'kracht'};
@@ -1029,7 +1043,7 @@ const nImg=id=>{const [k,v]=id.split(':');return k=='b'?botImg[v]:ICON[id]||(v==
 /* alles over één knoop: naam, level, of hij te koop is en waarom niet */
 function nInfo(id){const [k,v]=id.split(':');
  if(k=='u'){const u=UPS[v],l=L(v),mx=l>=maxOf(v),lock=!can(v)?`Unlocks in ${WORLDS[u.w-1].n}`:u.bot&&!bots.length?'Buy your first robot first':!u.bot&&!own(u.tool)?`Unlock the ${TOOLS[u.tool].n} first`:'';return{n:u.n,l,mx,lock,c:price(v),now:u.t(l),nx:mx?'':u.t(l+1),a:'u:'+v}}
- if(k=='b'){const b=BOTS[v],l=N(v),mx=l>=b.max;return{n:b.n,l,mx,lock:S.open<b.w?`Unlocks in ${WORLDS[b.w-1].n}`:'',c:bprice(v),now:b.d,nx:`You own ${l} of ${b.max}`,a:'b:'+v}}
+ if(k=='b'){const b=BOTS[v],l=N(v),mx=l>=botMax(v);return{n:b.n,l,mx,lock:S.open<b.w?`Unlocks in ${WORLDS[b.w-1].n}`:'',c:bprice(v),now:b.pow?`${b.d}. Now ${fmt(botPow(v))} strength`:b.d,nx:`You own ${l} of ${botMax(v)}`,a:'b:'+v}}
  const t=TOOLS[v],o=own(v);if(o)return{n:v=='hand'?HANDS[tier()][0]:t.n,l:v=='hand'?tlv('hand'):tlv(v),tool:v,own:1,lock:'',c:0,now:t.d||'Pulls and picks up carrots',nx:'',a:''};
  const p=Math.min(t.lv,tlv(t.after)),lock=S.open<t.w?`Unlocks in ${WORLDS[t.w-1].n}, with ${t.lv} ${TOOLS[t.after].n} upgrades (${p}/${t.lv})`:!own(t.after)?`Unlock the ${TOOLS[t.after].n} first`:p<t.lv?`Buy ${t.lv-p} more ${TOOLS[t.after].n} upgrade${t.lv-p>1?'s':''}`:'';return{n:t.n,l:0,tool:v,lock,c:t.cost,now:t.d,nx:'',a:'t:'+v}}
 const nBuy=i=>!i.lock&&!i.mx&&i.a&&S.coins>=i.c,subs=t=>Object.keys(UPS).filter(k=>UPS[k].tool==t).map(k=>'u:'+k),nAny=id=>{const i=nInfo(id);return nBuy(i)||i.own&&subs(i.tool).some(s=>nBuy(nInfo(s)))};
@@ -1075,8 +1089,8 @@ function list(){
  if(tab=='more')$('list').innerHTML=moreView();
  if(tab=='code')$('list').innerHTML=codeRow()+backMore;
  if(tab=='set')$('list').innerHTML=setView()+backMore;
- if(tab=='map'){const Q=Wd(),A=i=>Q.sold[i]/CNT[i];const c=document.createElement('canvas');c.width=c.height=GN;const x=c.getContext('2d'),d=x.createImageData(GN,GN),G=new T.Color(W0().ground),E=new T.Color(W0().soil);for(let k=0;k<GN*GN;k++){const a=RG[k],R=Math.hypot(k%GN*GS-37.5,(k/GN|0)*GS-37.5),q=a<0?G:Q.done[a]?new T.Color('#2fb457'):E.clone().multiplyScalar([1,1.12,.9,1.06,.95,1.1,.92,1.04,.98][a]);d.data.set([q.r*255,q.g*255,q.b*255,R<MID.R?255:0],k*4)}x.putImageData(d,0,0);
- $('list').innerHTML=(S.world<5&&S.open>S.world+1?`<button class="btn" data-a="w:${S.world+1}">Go to ${WORLDS[S.world+1].n}</button>`:'')+`<svg id="mini" viewBox="${-MID.R-1} ${-MID.R-1} ${MID.R*2+2} ${MID.R*2+2}" role="img" aria-label="Map of the fields"><image href="${c.toDataURL()}" x="-37.8" y="-37.8" width="75.6" height="75.6"/><text y="1" font-size="3">SHOP</text>${RAD.map((R,i)=>{const [x,z]=LAY[S.world][i];return`<g transform="translate(${x} ${z})"><text font-size="${2.3+R*.22}">+${GEN[i]}%</text><text y="${2+R*.2}" font-size="${1.8+R*.1}">${Q.done[i]?'sold':Math.floor(A(i)*100)+'%'}</text></g>`}).join('')}<circle cx="${me.position.x-MID.x}" cy="${me.position.z-MID.z}" r="1.2" fill="#ffc928" stroke="#2b1a3d" stroke-width=".5"/></svg><p id="genp">Sell a whole field for a boost to coins and strength. The bigger the field, the bigger the boost. Now: <b>+${gen()}%</b></p>`+WORLDS.map((w,i)=>`<div class="it"><img src="${cropImg[i]}" alt=""${i>=S.open?' style="filter:grayscale(1) opacity(.45)"':''}><div><b class="d">${w.n}</b><small>${i>=S.open?(i==S.open?`Sell ${NEED} fields in ${WORLDS[i-1].n}: ${Math.min(NEED,doneN(i-1))} of ${NEED} done`:`First open ${WORLDS[i-1].n}`):`${doneN(i)} of ${AREAS} fields sold`}</small>${i&&!S.w[i]?`<small class="nw">New: ${news(i+1).join(', ')}</small>`:''}${i==S.open?bar(Math.min(1,doneN(i-1)/NEED)*100):''}</div>${i==S.world?tag('Here'):i<S.open?`<button class="btn" data-a="w:${i}">Go</button>`:''}</div>`).join('')}
+ if(tab=='map'){const Q=Wd(),A=i=>Q.sold[i]/CNT[i];const c=document.createElement('canvas');c.width=c.height=GN;const x=c.getContext('2d'),d=x.createImageData(GN,GN),G=new T.Color(W0().ground),E=new T.Color(W0().soil);for(let k=0;k<GN*GN;k++){const a=RG[k],R=Math.hypot(k%GN*GS+GX-MID.x,(k/GN|0)*GS+GZ-MID.z),q=a<0?G:Q.done[a]?new T.Color('#2fb457'):E.clone().multiplyScalar([1,1.12,.9,1.06,.95,1.1,.92,1.04,.98][a]);d.data.set([q.r*255,q.g*255,q.b*255,R<MID.R?255:0],k*4)}x.putImageData(d,0,0);
+ $('list').innerHTML=(S.world<5&&S.open>S.world+1?`<button class="btn" data-a="w:${S.world+1}">Go to ${WORLDS[S.world+1].n}</button>`:'')+`<svg id="mini" viewBox="${-MID.R-1} ${-MID.R-1} ${MID.R*2+2} ${MID.R*2+2}" role="img" aria-label="Map of the fields"><image href="${c.toDataURL()}" x="${GX-MID.x-GS/2}" y="${GZ-MID.z-GS/2}" width="${GN*GS}" height="${GN*GS}"/><text y="1" font-size="3">SHOP</text>${RAD.map((R,i)=>{const [x,z]=LAY[S.world][i];return`<g transform="translate(${x} ${z})"><text font-size="${2.3+R*.22}">+${GEN[i]}%</text><text y="${2+R*.2}" font-size="${1.8+R*.1}">${Q.done[i]?'sold':Math.floor(A(i)*100)+'%'}</text></g>`}).join('')}<circle cx="${me.position.x-MID.x}" cy="${me.position.z-MID.z}" r="1.2" fill="#ffc928" stroke="#2b1a3d" stroke-width=".5"/></svg><p id="genp">Sell a whole field for a boost to coins and strength. The bigger the field, the bigger the boost. Now: <b>+${gen()}%</b></p>`+WORLDS.map((w,i)=>`<div class="it"><img src="${cropImg[i]}" alt=""${i>=S.open?' style="filter:grayscale(1) opacity(.45)"':''}><div><b class="d">${w.n}</b><small>${i>=S.open?(i==S.open?`Sell ${NEED} fields in ${WORLDS[i-1].n}: ${Math.min(NEED,doneN(i-1))} of ${NEED} done`:`First open ${WORLDS[i-1].n}`):`${doneN(i)} of ${AREAS} fields sold`}</small>${i&&!S.w[i]?`<small class="nw">New: ${news(i+1).join(', ')}</small>`:''}${i==S.open?bar(Math.min(1,doneN(i-1)/NEED)*100):''}</div>${i==S.world?tag('Here'):i<S.open?`<button class="btn" data-a="w:${i}">Go</button>`:''}</div>`).join('')}
  if(tab=='music')$('list').innerHTML='<small style="padding:0 6px">Tap a name to play it now. Switch off what you don\'t want to hear.</small>'+SONGS.map((g,k)=>`<div class="it two"><button class="song" data-a="sp:${k}"><b class="d">${g.n}</b><small>${mus&&mus.k==k?'Playing now':g.bpm+' BPM'}</small></button><button class="btn${songOn(k)?'':' done'}" data-a="so:${k}" aria-label="${g.n}">${songOn(k)?'On':'Off'}</button></div>`).join('')+'<button class="btn" data-a="pg:set">‹ Settings</button>';
  if(tab=='top')$('list').innerHTML=lbView();
  if(tab=='help')$('list').innerHTML=helpView();
@@ -1097,7 +1111,7 @@ function act(a){const [k,v]=a.split(':');
  const pay=c=>{if(S.coins<c){snd(160,110,.12);return false}S.coins-=c;snd(520,1040,.16);return true};
  if(k=='u'&&can(v)&&L(v)<maxOf(v)&&pay(price(v))){S.up[v]=L(v)+1;if(S.step==4)S.step=5}
  if(k=='t'&&!own(v)&&ready(v)&&pay(TOOLS[v].cost)){S.own[v]=1;S.tool=v;toast(`${TOOLS[v].n} unlocked!`,TOOLS[v].d+'.')}
- if(k=='b'&&N(v)<BOTS[v].max&&S.open>=BOTS[v].w&&pay(bprice(v))){S.r[v]=N(v)+1;addBots();if(S.step==4)S.step=5}
+ if(k=='b'&&N(v)<botMax(v)&&S.open>=BOTS[v].w&&pay(bprice(v))){S.r[v]=N(v)+1;addBots();if(S.step==4)S.step=5}
  if(k=='w'&&+v<S.open&&+v!=S.world)return go(+v);
  if(k=='mm'){tab='music';list();$('list').scrollTop=0;return}
  if(k=='hp'){tab='help';list();$('list').scrollTop=0;return}
@@ -1200,16 +1214,16 @@ const save=()=>{if(world)try{localStorage.setItem(KEY,JSON.stringify(snap()))}ca
 const convert=o=>{const n=fresh(),up=o.up||{};for(const k in up)if(UPS[k])n.up[k]=Math.min(up[k],UPS[k].max);Object.keys(BOTS).slice(0,o.bots||0).forEach(k=>n.r[k]=1);return Object.assign(n,{coins:o.coins||0,open:clamp(o.open||1,1,6),world:clamp(o.world||0,0,5),pres:o.pres||0,mute:o.mute||0})};
 /* ouder spel met minder gewassen omzetten (n vakken van per stuks): voortgang per vak blijft, wat onderweg was wordt uitbetaald */
 const grow=(o,per,cnt)=>{const m=1;let pay=(o.bag?.v||0)*m;(o.hand||[]).forEach(b=>pay+=b.v*CRATE*m);
- const w=(o.w||[]).map((q,i)=>{if(!q)return q;const n=freshWorld(),g=n.g.split('');for(const l of q.loose)pay+=l[2]*m;pay+=q.bin.v*m;q.crates.forEach(b=>pay+=b.v*CRATE*m);
+ const w=(o.w||[]).map((q,i)=>{if(!q)return q;const CNT=CNTW[i],KI=KIW[i],OFF=CNT.map((_,i)=>CNT.slice(0,i).reduce((a,b)=>a+b,0)),n=freshWorld(i),g=n.g.split('');for(const l of q.loose)pay+=l[2]*m;pay+=q.bin.v*m;q.crates.forEach(b=>pay+=b.v*CRATE*m);
   let at0=0;for(let a=0;a<cnt;a++){const n0=Array.isArray(per)?per[a]:per;let left=0;for(let k=0;k<n0;k++)left+=q.g[at0+k]=='1';at0+=n0;const gone=q.done[a]?CNT[a]:CNT[a]-Math.round(left/n0*CNT[a]);for(let k=0;k<gone;k++)g[OFF[a]+k]='0';n.sold[a]=gone;n.done[a]=gone==CNT[a]?1:0;if(n.done[a]&&!q.done[a])pay+=CNT[a]*WORLDS[i].val*BONUS*m}
   g[KI]=q.g[at0];n.g=g.join('');return n});
- return Object.assign(fresh(),o,{v:8,w,own:o.v>3?o.own:{hark:1,...(o.up?.riek?{riek:1}:{})},tool:o.v>3?o.tool:'hand',bag:lot(),hand:[],coins:(o.coins||0)+pay})};
+ return Object.assign(fresh(),o,{v:9,w,own:o.v>3?o.own:{hark:1,...(o.up?.riek?{riek:1}:{})},tool:o.v>3?o.tool:'hand',bag:lot(),hand:[],coins:(o.coins||0)+pay})};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else if(world)away()});addEventListener('pagehide',save);addEventListener('orientationchange',save);
 /* 60 beelden per seconde als je speelt, 30 als je stilstaat of de spaarstand aan hebt, 15 met een venster open */
 /* voortgang meenemen: het spel als korte tekst, losse gewassen gaan in de pakbak */
 const b64=a=>btoa(Array.from(a,x=>String.fromCharCode(x)).join('')),un64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 function exportCode(){const c=dump();c.w=c.w.map(q=>{if(!q)return q;for(const l of q.loose)put(q.bin,l[2],l[3]);const b=new Uint8Array(Math.ceil(q.g.length/8));for(let i=0;i<q.g.length;i++)if(q.g[i]=='1')b[i>>3]|=1<<(i&7);return{...q,loose:[],g:b64(b)}});return 'TREK1.'+b64(new TextEncoder().encode(JSON.stringify(c)))}
-function importCode(t){try{t=t.trim();if(!t.startsWith('TREK1.'))return false;const c=JSON.parse(new TextDecoder().decode(un64(t.slice(6))));if(![4,5,6,7,8].includes(c.v)||!Array.isArray(c.w))return false;const NK=c.v==4?6300:c.v<8?(c.v==5?CNT5:c.v==6?CNT6:CNT7).reduce((a,b)=>a+b,0):KI;c.w=c.w.map(q=>{if(!q)return q;const b=un64(q.g);let g='';for(let i=0;i<=NK;i++)g+=b[i>>3]>>(i&7)&1;return{...q,g}});S=Object.assign(fresh(),c.v==4?grow(c,700,9):c.v<8?grow(c,c.v==5?CNT5:c.v==6?CNT6:CNT7,9):c,{t:Date.now(),gift:1});bots.forEach(b=>scene.remove(b.g));bots=[];heal();build(S.world);addBots();eco();save();music();return true}catch(e){return false}}
+function importCode(t){try{t=t.trim();if(!t.startsWith('TREK1.'))return false;const c=JSON.parse(new TextDecoder().decode(un64(t.slice(6))));if(![4,5,6,7,8,9].includes(c.v)||!Array.isArray(c.w))return false;const PV={5:CNT5,6:CNT6,7:CNT7,8:CNT8}[c.v];c.w=c.w.map((q,wi)=>{const NK=c.v==4?6300:PV?PV.reduce((a,b)=>a+b,0):KIW[wi];if(!q)return q;const b=un64(q.g);let g='';for(let i=0;i<=NK;i++)g+=b[i>>3]>>(i&7)&1;return{...q,g}});S=Object.assign(fresh(),c.v==4?grow(c,700,9):PV?grow(c,PV,9):c,{t:Date.now(),gift:1});bots.forEach(b=>scene.remove(b.g));bots=[];heal();build(S.world);addBots();eco();save();music();return true}catch(e){return false}}
 let last=0,busyT=0,slow=0,fast=0;
 function fpsGoal(t){if(joy.id!==null||hold||grab||Object.values(keys).some(Boolean))busyT=t;return $('sheet').classList.contains('on')||$('modal').classList.contains('on')||adOpen()?(GFX.l>2?6:15):S.eco||GFX.l>3||t-busyT>1500?30:60}
 /* meet per anderhalve seconde en zet het beeld lichter zodra een toestel het niet bijhoudt; hoe trager, hoe grotere stap */
@@ -1222,9 +1236,9 @@ function loop(t){requestAnimationFrame(loop);if(document.hidden)return;const goa
 function start(d){let o=d&&d.v?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  /* eenmalige reset (op verzoek): een spel van voor era 1 begint opnieuw, alleen geluid en spaarstand blijven */
  if(o&&!o.era){try{localStorage.setItem(KEY+'-oud',JSON.stringify(o))}catch(e){}o=Object.assign(fresh(),{mute:o.mute||0,eco:o.eco||0})}
- if(o&&o.v==1)o=convert(o);if(o&&o.v==2)o=grow(o,90,6);if(o&&o.v==3)o=grow(o,210,9);if(o&&o.v==4)o=grow(o,700,9);if(o&&o.v==5)o=grow(o,CNT5,9);if(o&&o.v==6)o=grow(o,CNT6,9);if(o&&o.v==7)o=grow(o,CNT7,9);if(o&&o.v==8){S=Object.assign(fresh(),o);if(o.run===undefined){S.run=o.coins||0;S.seeds=(o.pres||0)*10}}heal();eco();build(S.world);addBots();const B=window.APP?.bonus||0;if(B&&!o&&!S.gift){S.gift=1;S.coins+=B;setTimeout(()=>toast('Tester bonus',`You start with ${B} coins.`),2100)}window.APP&&(window.APP.save=save,window.APP.toast=toast);ui();away();window.claude?.hot?.snapshot?.(dump);requestAnimationFrame(loop);/* logo even laten zien, daarna alleen nog de naam van de wereld bij het reizen */
+ if(o&&o.v==1)o=convert(o);if(o&&o.v==2)o=grow(o,90,6);if(o&&o.v==3)o=grow(o,210,9);if(o&&o.v==4)o=grow(o,700,9);if(o&&o.v==5)o=grow(o,CNT5,9);if(o&&o.v==6)o=grow(o,CNT6,9);if(o&&o.v==7)o=grow(o,CNT7,9);if(o&&o.v==8)o=grow(o,CNT8,9);if(o&&o.v==9){S=Object.assign(fresh(),o);if(o.run===undefined){S.run=o.coins||0;S.seeds=(o.pres||0)*10}}heal();eco();build(S.world);addBots();const B=window.APP?.bonus||0;if(B&&!o&&!S.gift){S.gift=1;S.coins+=B;setTimeout(()=>toast('Tester bonus',`You start with ${B} coins.`),2100)}window.APP&&(window.APP.save=save,window.APP.toast=toast);ui();away();window.claude?.hot?.snapshot?.(dump);requestAnimationFrame(loop);/* logo even laten zien, daarna alleen nog de naam van de wereld bij het reizen */
 setTimeout(()=>{$('fade').classList.remove('on');setTimeout(()=>$('logo').remove(),400)},1500)}
-window.game={GFX,gfxSet,tune,fx:()=>({combo,waveL,slow1,shown,tow:towM.count,king:kingT}),R,nInfo,TREE,quickN,tapN,buyN,rakeP,rakeN,addBots,solids:()=>solids,bump,AN,scene,puff,coinsOut,HS,can,news,nextStep,TRIP,heal,unlock,put,save,snap,get ground(){return ground},LAY,WT,RG,hgt,land,field,ADS,adShow,adOpen,gen,CNT,inC,songOn,art:{P,mesh,box,cyl,cone,ball,ring,CROPS},maxOf,GEMS,today,SONGS,getSong,musicTick,get mus(){return mus},get AC(){return AC},seedsFor,PERKS,ACH,own,ready,TOOLS,step,draw,act,ui,price,bprice,UPS,BOTS,WORLDS,cap,carry,csize,doneN,get S(){return S},get Q(){return Wd()},get crops(){return crops},get loose(){return loose},get bots(){return bots},exportCode,importCode,get tg(){return tg},me,joy,set hold(v){hold=v},set grab(v){grab=v},STALL,BIN,STACK};
+window.game={SHARE,botMax,botPow,botCap,botRad,myPow,toolP,NW,KIW,CNTW,SIZE,cropsNear,reus,hpOf,get CNT(){return CNT},GFX,gfxSet,tune,fx:()=>({combo,waveL,slow1,shown,tow:towM.count,king:kingT}),R,nInfo,TREE,quickN,tapN,buyN,rakeP,rakeN,addBots,solids:()=>solids,bump,AN,scene,puff,coinsOut,HS,can,news,nextStep,TRIP,heal,unlock,put,save,snap,get ground(){return ground},LAY,WT,RG,hgt,land,field,ADS,adShow,adOpen,gen,inC,songOn,art:{P,mesh,box,cyl,cone,ball,ring,CROPS},maxOf,GEMS,today,SONGS,getSong,musicTick,get mus(){return mus},get AC(){return AC},seedsFor,PERKS,ACH,own,ready,TOOLS,step,draw,act,ui,price,bprice,UPS,BOTS,WORLDS,cap,carry,csize,doneN,get S(){return S},get Q(){return Wd()},get crops(){return crops},get loose(){return loose},get bots(){return bots},exportCode,importCode,get tg(){return tg},me,joy,set hold(v){hold=v},set grab(v){grab=v},STALL,BIN,STACK};
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
 }
 </script></body></html>
